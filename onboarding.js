@@ -1,0 +1,69 @@
+const onbMesInput = document.getElementById("onb-mes");
+const onbTbody = document.getElementById("onboarding-tbody");
+const onbEmpty = document.getElementById("onboarding-empty");
+
+onbMesInput.value = todayISO().slice(0, 7);
+
+const ONB_STATUS = [
+  ["", "Selecione..."],
+  ["mensagem_form_datas", "Mandei mensagem com form + datas"],
+  ["preencheu_escolheu_data", "Preencheu form e escolheu data"],
+  ["preencheu_sem_data", "Preencheu form e não escolheu data"],
+];
+
+function renderOnboarding(leads) {
+  const mes = onbMesInput.value;
+  if (!mes) return;
+  const lista = leads
+    .filter((l) => l.status === "convertido" && l.created_at && isoFromDate(parseTimestamp(l.created_at)).slice(0, 7) === mes)
+    .sort((a, b) => parseTimestamp(a.created_at) - parseTimestamp(b.created_at));
+
+  onbEmpty.hidden = lista.length !== 0;
+  onbTbody.innerHTML = lista
+    .map(
+      (l) => `
+        <tr>
+          <td>${avatarNome(l.nome)}</td>
+          <td>${escapeHtml(l.whatsapp || "-")}</td>
+          <td>${formatDateBR(isoFromDate(parseTimestamp(l.created_at)))}</td>
+          <td>
+            <label class="pago-check"><input type="checkbox" data-onb="mensagem" data-id="${l.id}" ${l.onboarding_mensagem ? "checked" : ""} /> Enviada</label>
+          </td>
+          <td>
+            <select class="onb-select" data-onb="status" data-id="${l.id}">
+              ${ONB_STATUS.map(([v, t]) => `<option value="${v}" ${(l.onboarding_status || "") === v ? "selected" : ""}>${t}</option>`).join("")}
+            </select>
+          </td>
+          <td>
+            <div class="pago-controle">
+              <label class="pago-check"><input type="checkbox" data-onb="reuniao" data-id="${l.id}" ${l.onboarding_reuniao_agendada ? "checked" : ""} /> Agendada</label>
+              <input type="date" class="pago-data" data-onb="reuniao_data" data-id="${l.id}" value="${l.onboarding_reuniao_data || ""}" />
+            </div>
+          </td>
+        </tr>`
+    )
+    .join("");
+}
+
+onbMesInput.addEventListener("change", () => renderOnboarding(leadsCache));
+
+onbTbody.addEventListener("change", async (e) => {
+  const el = e.target.closest("[data-onb]");
+  if (!el) return;
+  const id = el.dataset.id;
+  const campo = el.dataset.onb;
+  const atualiza = {
+    mensagem: { onboarding_mensagem: el.checked },
+    status: { onboarding_status: el.value || null },
+    reuniao: { onboarding_reuniao_agendada: el.checked },
+    reuniao_data: { onboarding_reuniao_data: el.value || null },
+  }[campo];
+  const { error } = await sb.from("leads").update(atualiza).eq("id", id);
+  if (error) {
+    alert("Erro ao salvar onboarding: " + error.message);
+    return;
+  }
+  await refreshLeads();
+});
+
+document.querySelector('.nav-tab[data-section="onboarding"]').addEventListener("click", () => renderOnboarding(leadsCache));

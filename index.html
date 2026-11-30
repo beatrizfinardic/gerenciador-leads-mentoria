@@ -53,6 +53,7 @@
       <button class="nav-tab active" data-section="leads">Agendamentos</button>
       <button class="nav-tab" data-section="faturamento">Faturamento</button>
       <button class="nav-tab" data-section="mentorados">Mentorados</button>
+      <button class="nav-tab" data-section="onboarding">Onboarding</button>
       <button class="nav-tab" data-section="alertas">Alertas</button>
       <button class="nav-tab" data-section="materiais">Materiais</button>
       <button class="nav-tab" data-section="eventos">Calendário de eventos</button>
@@ -839,6 +840,35 @@
     </section>
     </div>
 
+    <!-- SEÇÃO: ONBOARDING -->
+    <div id="section-onboarding" class="section-container" hidden>
+      <section class="card">
+        <h2 class="section-title">Onboarding: mentorados que entraram no mês</h2>
+        <div class="filters">
+          <div class="field">
+            <label for="onb-mes">Mês de entrada</label>
+            <input type="month" id="onb-mes" />
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Mentorado</th>
+                <th>Contato</th>
+                <th>Entrada</th>
+                <th>Mensagem de onboarding</th>
+                <th>Status</th>
+                <th>Reunião de onboarding</th>
+              </tr>
+            </thead>
+            <tbody id="onboarding-tbody"></tbody>
+          </table>
+          <p id="onboarding-empty" class="empty-state" hidden>Nenhum mentorado entrou neste mês.</p>
+        </div>
+      </section>
+    </div>
+
     <!-- SEÇÃO: ALERTAS -->
     <div id="section-alertas" class="section-container" hidden>
       <section class="card">
@@ -1245,7 +1275,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="home.js?v=5"></script>
-  <script src="script.js?v=20261112"></script>
+  <script src="script.js?v=20261113"></script>
   <script src="eventos.js?v=7"></script>
+  <script src="onboarding.js?v=1"></script>
 </body>
 </html>

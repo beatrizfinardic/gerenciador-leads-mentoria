@@ -2124,6 +2124,7 @@ tbody.addEventListener("click", (e) => {
 
 function renderAll() {
   const secoes = [
+    () => renderOnboarding(leadsCache),
     () => renderHome(leadsCache),
     () => renderTable(leadsCache),
     () => renderRenewals(leadsCache),

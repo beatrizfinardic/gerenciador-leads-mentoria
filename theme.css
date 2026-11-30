@@ -1577,3 +1577,13 @@ textarea::placeholder {
   width: 16px;
   height: 16px;
 }
+
+.onb-select {
+  height: 34px;
+  min-width: 230px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 12px;
+  background: #ffffff;
+}
