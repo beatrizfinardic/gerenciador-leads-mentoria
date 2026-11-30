@@ -1568,6 +1568,30 @@ document.getElementById("section-alertas").addEventListener("change", async (e) 
   await refreshLeads();
 });
 
+const STATUS_RENOVACAO = [
+  ["", "Selecione..."],
+  ["mensagem_form_datas", "Mandei mensagem com form + datas"],
+  ["preencheu_escolheu_data", "Preencheu form e escolheu data"],
+  ["preencheu_sem_data", "Preencheu form e não escolheu data"],
+];
+
+function statusRenovacaoSelect(l) {
+  return `<select class="onb-select" data-status-renov="${l.id}">${STATUS_RENOVACAO.map(
+    ([v, t]) => `<option value="${v}" ${(l.status_renovacao || "") === v ? "selected" : ""}>${t}</option>`
+  ).join("")}</select>`;
+}
+
+document.getElementById("section-alertas").addEventListener("change", async (e) => {
+  const el = e.target.closest("select[data-status-renov]");
+  if (!el) return;
+  const { error } = await sb.from("leads").update({ status_renovacao: el.value || null }).eq("id", el.dataset.statusRenov);
+  if (error) {
+    alert("Erro ao salvar status: " + error.message);
+    return;
+  }
+  await refreshLeads();
+});
+
 function renderAlertas(leads) {
   const titulares = leads.filter((l) => l.tipo_mentoria === "Mentoria Titulares");
   const emeritos = leads.filter((l) => l.tipo_mentoria === "Mentoria Eméritos");
@@ -1623,6 +1647,7 @@ function renderAlertas(leads) {
         <td>${formatDateBR(a.prevista)}</td>
         <td>${situacaoBadge(a.dias)}</td>
               <td>${agendaControle(a.lead, "6m")}</td>
+              <td>${statusRenovacaoSelect(a.lead)}</td>
       </tr>`)
     .join("");
 
@@ -1640,7 +1665,7 @@ function renderAlertas(leads) {
 }
 
 document.getElementById("section-alertas").addEventListener("click", (e) => {
-  if (e.target.closest("a, input, label")) return;
+  if (e.target.closest("a, input, label, select")) return;
   const row = e.target.closest("tr[data-id]");
   if (!row) return;
   loadLeadIntoForm(leadsCache.find((l) => l.id === row.dataset.id));
