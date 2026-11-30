@@ -1122,6 +1122,7 @@ function aplicarRotulosTipo() {
 function atualizarProximaRenovacao() {
   aplicarRotulosTipo();
   const renovou = renovouInput.value === "true" ? true : renovouInput.value === "false" ? false : null;
+  document.getElementById("material-final-field").hidden = renovou !== false;
   const meses = mesesCicloMentoria(formTipoMentoriaInput.value, renovou);
   document.querySelector('label[for="data-renovacao"]').textContent = `Próxima renovação (automática: ${meses} meses da entrada)`;
   if (!dataEntradaAtual) return;
@@ -2187,6 +2188,7 @@ form.addEventListener("submit", async (e) => {
     forma_renovacao: statusInput.value === "convertido" ? formaRenovacaoInput.value || null : null,
     data_pagamento_renovacao: statusInput.value === "convertido" ? dataPagamentoRenovacaoInput.value || null : null,
     renovacao_paga: statusInput.value === "convertido" ? renovacaoPagaInput.checked : false,
+    material_analise_final: statusInput.value === "convertido" ? document.getElementById("material-analise-final").checked : false,
     valor_pago: statusInput.value === "convertido" && valorPagoValueInput.value ? Number(valorPagoValueInput.value) : null,
     perdido_motivo: statusInput.value === "perdido" ? perdidoMotivoInput.value || null : null,
     perdido_followup: statusInput.value === "perdido" ? perdidoFollowupInput.value || null : null,
@@ -2324,6 +2326,7 @@ function loadLeadIntoForm(lead) {
   formaRenovacaoInput.value = lead.forma_renovacao || "";
   dataPagamentoRenovacaoInput.value = lead.data_pagamento_renovacao || "";
   renovacaoPagaInput.checked = lead.renovacao_paga === true;
+  document.getElementById("material-analise-final").checked = lead.material_analise_final === true;
   renderEvolucaoGrafico();
   renderRenovacoesExtras();
   valorPagoValueInput.value = (lead.pagamento_forma === "sinal" ? lead.valor_pago ?? lead.pagamento_parcelas : lead.valor_pago) ?? "";
