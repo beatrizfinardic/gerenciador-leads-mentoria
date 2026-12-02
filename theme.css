@@ -2268,3 +2268,15 @@ textarea::placeholder {
   color: #1c1917;
   cursor: pointer;
 }
+
+/* Renovação Titulares em cinza e Renovação Eméritos em dourado */
+.crono-6m { background: #78716c; }
+.previsto.crono-6m { background: #d6d3d1 !important; border: none !important; }
+.crono-pill.previsto.crono-6m { background: #d6d3d1 !important; color: #292524 !important; }
+.crono-dot.crono-6m { background: #78716c; }
+.crono-12m { background: #b8860b; }
+.previsto.crono-12m { background: #f3e3b0 !important; border: none !important; }
+.crono-pill.previsto.crono-12m { background: #f3e3b0 !important; color: #7a5a00 !important; }
+.crono-pill.previsto.crono-12m, .crono-pill.crono-12m { color: #fff; }
+.crono-dot.crono-12m { background: #b8860b; }
+.cal-linha b { color: #1c1917; }

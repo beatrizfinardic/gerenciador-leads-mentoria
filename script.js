@@ -2659,7 +2659,7 @@ function renderCronograma(leads) {
     const tipos = [
       ["onb", "Onboarding"],
       ["3m", "3 meses"],
-      ["6m", "Renovação (6 meses)"],
+      ["6m", "Renovação Titulares"],
       ["12m", "Renovação Eméritos"],
     ];
     const colsG = [...(atrasadas.length ? [{ label: "Atrasadas", atraso: true }] : []), ...colunas];
