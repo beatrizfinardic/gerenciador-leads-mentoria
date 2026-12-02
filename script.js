@@ -2795,6 +2795,8 @@ let cronoUltimo = { colsG: [], eventos: [], dentroCol: null };
 document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
   const bloco = e.target.closest(".crono-bloco");
   if (!bloco || !cronoUltimo.dentroCol) return;
+  document.querySelectorAll("#cronograma-tabela .mostrar-num").forEach((x) => x.classList.remove("mostrar-num"));
+  bloco.closest(".crono-trilho")?.classList.add("mostrar-num");
   const col = cronoUltimo.colsG[Number(bloco.dataset.col)];
   const tipo = bloco.dataset.tipo;
   const lista = cronoUltimo.eventos.filter((ev) => ev.tipo === tipo && cronoUltimo.dentroCol(col, ev));

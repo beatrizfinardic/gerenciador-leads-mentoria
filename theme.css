@@ -2242,3 +2242,11 @@ textarea::placeholder {
 .crono-pill.previsto.crono-6m { background: #fed7aa !important; }
 .crono-pill.previsto.crono-12m { background: #ddd6fe !important; }
 .crono-dot.crono-previsto-leg { background: #d6d3d1; border: none; }
+
+/* Número das barras do gráfico só aparece ao clicar */
+.crono-gantt .crono-trilho .crono-num {
+  visibility: hidden;
+}
+.crono-gantt .crono-trilho.mostrar-num .crono-num {
+  visibility: visible;
+}
