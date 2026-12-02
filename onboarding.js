@@ -11,9 +11,17 @@ const ONB_STATUS = [
   ["preencheu_sem_data", "Preencheu form e não escolheu data"],
 ];
 
-function renderOnboarding(leads) {
+let onbLinks = {};
+
+async function renderOnboarding(leads) {
   const mes = onbMesInput.value;
   if (!mes) return;
+  const { data, error } = await sb.from("reunioes_links").select("*").eq("etapa", "onboarding");
+  if (error) {
+    alert("Erro ao carregar links do onboarding: " + error.message);
+  }
+  onbLinks = {};
+  (data || []).forEach((r) => (onbLinks[r.lead_id] = r));
   const lista = leads
     .filter((l) => l.status === "convertido" && l.created_at && isoFromDate(parseTimestamp(l.created_at)).slice(0, 7) === mes)
     .sort((a, b) => parseTimestamp(a.created_at) - parseTimestamp(b.created_at));
@@ -40,6 +48,12 @@ function renderOnboarding(leads) {
               <input type="date" class="pago-data" data-onb="reuniao_data" data-id="${l.id}" value="${l.onboarding_reuniao_data || ""}" />
             </div>
           </td>
+          <td>
+            <input type="text" class="onb-link" data-onb="link_transcricao" data-id="${l.id}" value="${escapeHtml(onbLinks[l.id]?.link_transcricao || "")}" placeholder="Cole o link" />
+          </td>
+          <td>
+            <input type="text" class="onb-link" data-onb="link_gravacao" data-id="${l.id}" value="${escapeHtml(onbLinks[l.id]?.link_gravacao || "")}" placeholder="Cole o link" />
+          </td>
         </tr>`
     )
     .join("");
@@ -61,6 +75,11 @@ onbTbody.addEventListener("change", async (e) => {
   if (!el) return;
   const id = el.dataset.id;
   const campo = el.dataset.onb;
+  if (campo === "link_transcricao" || campo === "link_gravacao") {
+    const linha = await upsertLinkReuniao(id, "onboarding", campo, el.value.trim(), onbLinks[id]);
+    if (linha) onbLinks[id] = linha;
+    return;
+  }
   const atualiza = {
     mensagem: { onboarding_mensagem: el.checked },
     status: { onboarding_status: el.value || null },

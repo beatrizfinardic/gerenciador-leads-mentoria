@@ -83,12 +83,6 @@
         <input type="hidden" id="perdido-followup-data" />
         <input type="hidden" id="followup-data-value" />
         <input type="hidden" id="fluxo-value" />
-        <div class="reunioes-links-bloco" id="reunioes-links-bloco" hidden>
-          <div class="form-bloco-titulo">Reuniões e links (transcrição e gravação)</div>
-          <p class="reunioes-links-ajuda">Cada reunião tem data e dois links. O mentorado pode ter várias renovações, então adicione uma linha por reunião.</p>
-          <div id="reunioes-links-lista"></div>
-          <button type="button" id="add-reuniao-link-btn" class="btn btn-secondary btn-small">+ Adicionar reunião</button>
-        </div>
         <div class="form-grid">
           <div class="form-bloco-titulo">Dados do lead</div>
           <div class="field">
@@ -279,6 +273,14 @@
               <label for="reuniao-3m-obs">Observações da reunião de 3 meses</label>
               <textarea id="reuniao-3m-obs" rows="3"></textarea>
             </div>
+            <div class="field field-wide">
+              <label for="link-3m-transcricao">Link da transcrição (3 meses)</label>
+              <input type="text" id="link-3m-transcricao" placeholder="Cole o link" />
+            </div>
+            <div class="field field-wide">
+              <label for="link-3m-gravacao">Link da gravação (3 meses)</label>
+              <input type="text" id="link-3m-gravacao" placeholder="Cole o link" />
+            </div>
             <div class="subsection-title">Acompanhamento de Renovação</div>
             <div class="field">
               <label for="entrei-contato">Entrei em contato?</label>
@@ -330,6 +332,14 @@
             <div class="field field-wide">
               <label for="reuniao-6m-obs">Observações da reunião de 6 meses</label>
               <textarea id="reuniao-6m-obs" rows="3"></textarea>
+            </div>
+            <div class="field field-wide">
+              <label for="link-6m-transcricao">Link da transcrição (6 meses)</label>
+              <input type="text" id="link-6m-transcricao" placeholder="Cole o link" />
+            </div>
+            <div class="field field-wide">
+              <label for="link-6m-gravacao">Link da gravação (6 meses)</label>
+              <input type="text" id="link-6m-gravacao" placeholder="Cole o link" />
             </div>
             <div class="field">
               <label for="renovou">Renovou?</label>
@@ -869,6 +879,8 @@
                 <th>Mensagem de onboarding</th>
                 <th>Status</th>
                 <th>Reunião de onboarding</th>
+                <th>Link da transcrição</th>
+                <th>Link da gravação</th>
               </tr>
             </thead>
             <tbody id="onboarding-tbody"></tbody>
@@ -1284,8 +1296,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="home.js?v=5"></script>
-  <script src="script.js?v=20261202"></script>
+  <script src="script.js?v=20261202b"></script>
   <script src="eventos.js?v=7"></script>
-  <script src="onboarding.js?v=2"></script>
+  <script src="onboarding.js?v=3"></script>
 </body>
 </html>
