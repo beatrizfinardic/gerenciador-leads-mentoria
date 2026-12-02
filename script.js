@@ -2626,7 +2626,7 @@ function renderCronograma(leads) {
       ["onb", "Onboarding"],
       ["3m", "3 meses"],
       ["6m", "Renovação (6 meses)"],
-      ["12m", "Renovação (12 meses, Eméritos)"],
+      ["12m", "Renovação Eméritos"],
     ];
     const colsG = [...(atrasadas.length ? [{ label: "Atrasadas", atraso: true }] : []), ...colunas];
     const dentroCol = (c, e) => (c.atraso ? e.data < inicioJanela : noCol(c, e));
