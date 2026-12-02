@@ -2626,8 +2626,8 @@ function renderCronograma(leads) {
           .map((c, i) => {
             const n = contagem(tipo, c);
             if (!n) return `<td></td>`;
-            const pct = Math.max(14, Math.round((n / maxG) * 100));
-            return `<td><div class="crono-trilho"><button type="button" class="crono-bloco crono-${CRONO_TIPOS[tipo]}" style="width:${pct}%" data-tipo="${tipo}" data-col="${i}">${n}</button></div></td>`;
+            const pct = Math.max(2, (n / maxG) * 100);
+            return `<td><div class="crono-trilho"><button type="button" class="crono-bloco crono-${CRONO_TIPOS[tipo]}" style="width:${pct.toFixed(1)}%" data-tipo="${tipo}" data-col="${i}" aria-label="${n} reuniões"></button><span class="crono-num">${n}</span></div></td>`;
           })
           .join("");
         return `<tr><th class="crono-nome-gantt"><span class="crono-pill crono-${CRONO_TIPOS[tipo]}">${rotulo}</span></th>${celulas}</tr>`;
