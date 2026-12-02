@@ -22,7 +22,7 @@ function renderOnboarding(leads) {
   onbTbody.innerHTML = lista
     .map(
       (l) => `
-        <tr>
+        <tr class="clickable-row" data-id="${l.id}">
           <td>${avatarNome(l.nome)}</td>
           <td>${escapeHtml(l.whatsapp || "-")}</td>
           <td>${formatDateBR(isoFromDate(parseTimestamp(l.created_at)))}</td>
@@ -46,6 +46,15 @@ function renderOnboarding(leads) {
 }
 
 onbMesInput.addEventListener("change", () => renderOnboarding(leadsCache));
+
+document.getElementById("section-onboarding").addEventListener("click", (e) => {
+  if (e.target.closest("a, input, label, select")) return;
+  const row = e.target.closest("tr[data-id]");
+  if (!row) return;
+  loadLeadIntoForm(leadsCache.find((l) => l.id === row.dataset.id));
+  document.querySelector('.nav-tab[data-section="leads"]').click();
+  window.scrollTo(0, 0);
+});
 
 onbTbody.addEventListener("change", async (e) => {
   const el = e.target.closest("[data-onb]");

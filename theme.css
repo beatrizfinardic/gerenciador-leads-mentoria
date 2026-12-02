@@ -1587,3 +1587,39 @@ textarea::placeholder {
   font-size: 12px;
   background: #ffffff;
 }
+
+/* Reuniões e links (transcrição e gravação) */
+.reunioes-links-bloco {
+  margin-top: 16px;
+  padding: 14px;
+  border: 2px solid #ea580c;
+  border-radius: 10px;
+  background: #fff7ed;
+}
+.reunioes-links-ajuda {
+  color: #9a3412;
+  font-size: 13px;
+  margin: 6px 0 10px;
+}
+.reunioes-links-vazio {
+  color: #78716c;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.reuniao-link-linha {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr 1.6fr 1.6fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.reuniao-link-linha select,
+.reuniao-link-linha input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .reuniao-link-linha {
+    grid-template-columns: 1fr;
+  }
+}
