@@ -211,6 +211,8 @@ const reuniao3mFeitaInput = document.getElementById("reuniao-3m-feita");
 const reuniao3mDataInput = document.getElementById("reuniao-3m-data");
 const reuniao3mObsInput = document.getElementById("reuniao-3m-obs");
 const reuniao6mFeitaInput = document.getElementById("reuniao-6m-feita");
+const reuniao3mAgendadaInput = document.getElementById("reuniao-3m-agendada");
+const reuniao6mAgendadaInput = document.getElementById("reuniao-6m-agendada");
 const reuniao6mDataInput = document.getElementById("reuniao-6m-data");
 const reuniao6mObsInput = document.getElementById("reuniao-6m-obs");
 const faturamento6mesesInput = document.getElementById("faturamento-6meses-input");
@@ -800,6 +802,8 @@ function resetForm() {
   faturamento3mesesInput.value = "";
   faturamento3mesesFieldInput.value = "";
   reuniao3mFeitaInput.checked = false;
+  reuniao3mAgendadaInput.checked = false;
+  reuniao6mAgendadaInput.checked = false;
   reuniao3mDataInput.value = "";
   reuniao3mObsInput.value = "";
   reuniao6mFeitaInput.checked = false;
@@ -1548,7 +1552,7 @@ let alertasContagem = { m3: 0, m6: 0, m12: 0 };
 
 function agendaControle(l, tipo) {
   const agendada = l[`reuniao_${tipo}_agendada`] === true;
-  const data = l[`reuniao_${tipo}_agendada_data`] || "";
+  const data = l[`reuniao_${tipo}_data`] || "";
   return `<div class="agenda-controle">
     <label><input type="checkbox" data-agenda-id="${l.id}" data-agenda-tipo="${tipo}" data-agenda-campo="check" ${agendada ? "checked" : ""} /> Agendada</label>
     <input type="date" data-agenda-id="${l.id}" data-agenda-tipo="${tipo}" data-agenda-campo="data" value="${data}" />
@@ -1556,7 +1560,7 @@ function agendaControle(l, tipo) {
 }
 
 function agendaData(l, tipo) {
-  const data = l[`reuniao_${tipo}_agendada_data`] || "";
+  const data = l[`reuniao_${tipo}_data`] || "";
   return `<div class="agenda-controle">
     <input type="date" data-agenda-id="${l.id}" data-agenda-tipo="${tipo}" data-agenda-campo="data" value="${data}" />
   </div>`;
@@ -1566,7 +1570,7 @@ document.getElementById("section-alertas").addEventListener("change", async (e) 
   const el = e.target.closest("[data-agenda-id]");
   if (!el) return;
   const tipo = el.dataset.agendaTipo;
-  const campo = el.dataset.agendaCampo === "check" ? `reuniao_${tipo}_agendada` : `reuniao_${tipo}_agendada_data`;
+  const campo = el.dataset.agendaCampo === "check" ? `reuniao_${tipo}_agendada` : `reuniao_${tipo}_data`;
   const valor = el.dataset.agendaCampo === "check" ? el.checked : el.value || null;
   const { error } = await sb.from("leads").update({ [campo]: valor }).eq("id", el.dataset.agendaId);
   if (error) {
@@ -2237,9 +2241,11 @@ form.addEventListener("submit", async (e) => {
     agendou_reuniao: statusInput.value === "convertido" && agendouReuniaoInput.value ? agendouReuniaoInput.value === "true" : null,
     renovou: statusInput.value === "convertido" && renovouInput.value ? renovouInput.value === "true" : null,
     reuniao_3m_feita: statusInput.value === "convertido" ? reuniao3mFeitaInput.checked : null,
+    reuniao_3m_agendada: statusInput.value === "convertido" ? reuniao3mAgendadaInput.checked : null,
     reuniao_3m_data: statusInput.value === "convertido" ? reuniao3mDataInput.value || null : null,
     reuniao_3m_obs: statusInput.value === "convertido" ? reuniao3mObsInput.value || null : null,
     reuniao_6m_feita: statusInput.value === "convertido" ? reuniao6mFeitaInput.checked : null,
+    reuniao_6m_agendada: statusInput.value === "convertido" ? reuniao6mAgendadaInput.checked : null,
     reuniao_6m_data: statusInput.value === "convertido" ? reuniao6mDataInput.value || null : null,
     reuniao_6m_obs: statusInput.value === "convertido" ? reuniao6mObsInput.value || null : null,
     faturamento_6meses: statusInput.value === "convertido" && faturamento6mesesInput.value ? Number(faturamento6mesesInput.value) : null,
@@ -2494,6 +2500,8 @@ function loadLeadIntoForm(lead) {
   agendouReuniaoInput.value = lead.agendou_reuniao !== null && lead.agendou_reuniao !== undefined ? String(lead.agendou_reuniao) : "";
   renovouInput.value = lead.renovou !== null && lead.renovou !== undefined ? String(lead.renovou) : "";
   reuniao3mFeitaInput.checked = lead.reuniao_3m_feita === true;
+  reuniao3mAgendadaInput.checked = lead.reuniao_3m_agendada === true;
+  reuniao6mAgendadaInput.checked = lead.reuniao_6m_agendada === true;
   reuniao3mDataInput.value = lead.reuniao_3m_data || "";
   reuniao3mObsInput.value = lead.reuniao_3m_obs || "";
   reuniao6mFeitaInput.checked = lead.reuniao_6m_feita === true;
