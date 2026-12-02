@@ -2529,7 +2529,7 @@ function cronogramaColunas() {
       const ini = new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + 7 * i);
       const fim = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 7);
       const ultimo = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 6);
-      colunas.push({ inicio: ini, fim, label: i === 0 ? `Esta semana (${cronoFmtDia(ini)} a ${cronoFmtDia(ultimo)})` : i === 1 ? `Semana que vem (${cronoFmtDia(ini)} a ${cronoFmtDia(ultimo)})` : `${cronoFmtDia(ini)} a ${cronoFmtDia(ultimo)}` });
+      colunas.push({ inicio: ini, fim, label: i === 0 ? "Esta semana" : i === 1 ? "Semana que vem" : `${cronoFmtDia(ini)} a ${cronoFmtDia(ultimo)}` });
     }
   } else {
     for (let i = 0; i < 14; i++) {
