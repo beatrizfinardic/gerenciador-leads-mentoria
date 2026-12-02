@@ -2230,3 +2230,15 @@ textarea::placeholder {
   color: #1c1917;
   white-space: nowrap;
 }
+
+/* Previstas: cor clara sólida no lugar do pontilhado */
+.previsto.crono-onboarding { background: #bbf7d0 !important; border: none !important; }
+.previsto.crono-3m { background: #bfdbfe !important; border: none !important; }
+.previsto.crono-6m { background: #fed7aa !important; border: none !important; }
+.previsto.crono-12m { background: #ddd6fe !important; border: none !important; }
+.crono-pill.previsto { background: #e7e5e4 !important; border: none !important; color: #44403c !important; }
+.crono-pill.previsto.crono-onboarding { background: #bbf7d0 !important; }
+.crono-pill.previsto.crono-3m { background: #bfdbfe !important; }
+.crono-pill.previsto.crono-6m { background: #fed7aa !important; }
+.crono-pill.previsto.crono-12m { background: #ddd6fe !important; }
+.crono-dot.crono-previsto-leg { background: #d6d3d1; border: none; }
