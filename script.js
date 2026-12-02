@@ -2642,8 +2642,8 @@ function renderCronograma(leads) {
               .map((ag) => ({ ag, n: contagem(tipo, c, ag) }))
               .filter((x) => x.n)
               .map(({ ag, n }) => {
-                const pct = Math.max(2, (n / maxG) * 100);
-                return `<div class="crono-trilho"><button type="button" class="crono-bloco crono-${CRONO_TIPOS[tipo]}${ag ? "" : " previsto"}" style="width:${pct.toFixed(1)}%" data-tipo="${tipo}" data-col="${i}" data-ag="${ag ? 1 : 0}" title="${n} ${ag ? "agendada" : "prevista"}"></button><span class="crono-num">${n} ${ag ? "" : "previstas"}</span></div>`;
+                const pct = Math.max(4, (n / maxG) * 100);
+                return `<div class="crono-trilho"><div class="crono-track"><button type="button" class="crono-bloco crono-${CRONO_TIPOS[tipo]}${ag ? "" : " previsto"}" style="width:${pct.toFixed(1)}%" data-tipo="${tipo}" data-col="${i}" data-ag="${ag ? 1 : 0}" title="${n} ${ag ? "agendada" : "prevista"}"></button></div><span class="crono-num">${n}${ag ? "" : " prev."}</span></div>`;
               });
             return `<td>${partes.join("")}</td>`;
           })

@@ -2193,3 +2193,40 @@ textarea::placeholder {
 .crono-dot.crono-12m { background: #7c3aed; }
 .crono-dot.crono-previsto-leg { background: #fff; border: 2px dashed #78716c; }
 .crono-controle[hidden] { display: none; }
+
+/* Gantt: cada barra em sua linha, com trilho de largura fixa e número alinhado */
+.crono-gantt td {
+  min-width: 170px;
+  vertical-align: middle;
+}
+.crono-gantt .crono-trilho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 3px 0;
+}
+.crono-gantt .crono-track {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.crono-gantt .crono-trilho .crono-bloco {
+  display: block;
+  height: 14px;
+  padding: 0;
+  font-size: 0;
+  line-height: 0;
+  border-radius: 999px;
+  min-width: 6px;
+  max-width: 100%;
+}
+.crono-gantt .crono-trilho .crono-num {
+  flex: 0 0 auto;
+  min-width: 64px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1c1917;
+  white-space: nowrap;
+}
