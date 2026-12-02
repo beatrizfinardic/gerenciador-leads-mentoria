@@ -2497,7 +2497,7 @@ function cronogramaEventos(leads, inicioMes, fimJanela) {
   return eventos;
 }
 
-let cronoModo = "mensal";
+let cronoModo = "semanal";
 
 function cronoFmtDia(d) {
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -2511,7 +2511,8 @@ function cronogramaColunas() {
     for (let i = 0; i < 12; i++) {
       const ini = addMonthsToDate(inicio, i);
       const fim = addMonthsToDate(inicio, i + 1);
-      colunas.push({ inicio: ini, fim, label: ini.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }) });
+      const rotuloMes = ini.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" });
+      colunas.push({ inicio: ini, fim, label: i === 0 ? `Este mês (${rotuloMes})` : rotuloMes });
     }
   } else if (cronoModo === "semanal") {
     const seg = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - ((hoje.getDay() + 6) % 7));
@@ -2519,7 +2520,7 @@ function cronogramaColunas() {
       const ini = new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + 7 * i);
       const fim = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 7);
       const ultimo = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 6);
-      colunas.push({ inicio: ini, fim, label: `${cronoFmtDia(ini)} a ${cronoFmtDia(ultimo)}` });
+      colunas.push({ inicio: ini, fim, label: i === 0 ? `Esta semana (${cronoFmtDia(ini)} a ${cronoFmtDia(ultimo)})` : i === 1 ? `Semana que vem (${cronoFmtDia(ini)} a ${cronoFmtDia(ultimo)})` : `${cronoFmtDia(ini)} a ${cronoFmtDia(ultimo)}` });
     }
   } else {
     for (let i = 0; i < 14; i++) {
@@ -2528,7 +2529,7 @@ function cronogramaColunas() {
       colunas.push({
         inicio: ini,
         fim,
-        label: ini.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }),
+        label: i === 0 ? "Hoje" : i === 1 ? "Amanhã" : ini.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }),
       });
     }
   }
@@ -2584,7 +2585,7 @@ function renderCronograma(leads) {
           .join("")}</div>
       </div>`
     : "";
-  resumoEl.innerHTML = `${alertaOnb}<div class="crono-resumo-grid">${cartoes.join("")}</div>`;
+  resumoEl.innerHTML = alertaOnb;
 
   // Lista detalhada: só períodos com reunião
   const linhaEvento = (e) => {
@@ -2642,7 +2643,7 @@ function renderCronograma(leads) {
   el.innerHTML = html || `<p class="empty-state">Nenhuma reunião prevista neste período.</p>`;
 }
 
-let cronoVisao = "lista";
+let cronoVisao = "gantt";
 let cronoUltimo = { colsG: [], eventos: [], dentroCol: null };
 
 document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
