@@ -1895,3 +1895,25 @@ textarea::placeholder {
   text-overflow: ellipsis;
   cursor: pointer;
 }
+
+/* Cronograma gantt v2: blocos de contagem por tipo e período */
+.crono-bloco {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 10px 6px;
+  cursor: pointer;
+}
+.crono-bloco:hover {
+  filter: brightness(1.08);
+}
+.crono-detalhe-card {
+  margin-top: 12px;
+  border: 1px solid #f3e8e0;
+  border-radius: 10px;
+  overflow: hidden;
+}

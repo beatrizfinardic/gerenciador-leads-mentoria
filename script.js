@@ -2605,30 +2605,36 @@ function renderCronograma(leads) {
     .forEach((p) => {
       html += `<div class="crono-grupo"><div class="crono-grupo-titulo">${escapeHtml(p.col.label)} · ${cronoPlural(p.evs.length)}</div>${p.evs.map(linhaEvento).join("")}</div>`;
     });
+
   if (cronoVisao === "gantt") {
-    const nomes = [...new Map(eventos.map((e) => [e.lead.id, e.lead])).values()].sort((a, b) =>
-      (a.nome || "").localeCompare(b.nome || "", "pt-BR")
-    );
-    const colsGantt = atrasadas.length ? [{ label: "Atrasadas", atraso: true }, ...colunas] : colunas;
-    const cabecalho = colsGantt.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("");
-    const barra = (e) => {
-      const nomeTipo = e.tipo === "onb" ? "onboarding" : e.tipo;
-      return `<div class="crono-barra crono-${CRONO_TIPOS[e.tipo]}" data-id="${e.lead.id}" title="${escapeHtml(e.lead.nome)} · ${cronoFmtDia(e.data)} · ${nomeTipo}">${cronoFmtDia(e.data)} ${nomeTipo}</div>`;
-    };
-    const corpo = nomes
-      .map((l) => {
-        const evs = eventos.filter((e) => e.lead.id === l.id);
-        const celulas = colsGantt
-          .map((c) => {
-            const dentro = c.atraso ? evs.filter((e) => e.data < inicioJanela) : evs.filter((e) => noCol(c, e));
-            return `<td>${dentro.map(barra).join("")}</td>`;
+    const tipos = [
+      ["onb", "onboarding"],
+      ["3m", "3m"],
+      ["6m", "6m"],
+      ["12m", "12m"],
+    ];
+    const colsG = [...(atrasadas.length ? [{ label: "Atrasadas", atraso: true }] : []), ...colunas];
+    const dentroCol = (c, e) => (c.atraso ? e.data < inicioJanela : noCol(c, e));
+    const cab = colsG.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("");
+    const linhasG = tipos
+      .map(([tipo, rotulo]) => {
+        const celulas = colsG
+          .map((c, i) => {
+            const n = eventos.filter((e) => e.tipo === tipo && dentroCol(c, e)).length;
+            return n
+              ? `<td><button type="button" class="crono-bloco crono-${CRONO_TIPOS[tipo]}" data-tipo="${tipo}" data-col="${i}">${n}</button></td>`
+              : `<td></td>`;
           })
           .join("");
-        return `<tr><th class="crono-nome-gantt">${escapeHtml(l.nome)}</th>${celulas}</tr>`;
+        return `<tr><th class="crono-nome-gantt"><span class="crono-pill crono-${CRONO_TIPOS[tipo]}">${rotulo}</span></th>${celulas}</tr>`;
       })
       .join("");
-    el.innerHTML = nomes.length
-      ? `<div class="crono-gantt-wrap"><table class="crono-gantt"><thead><tr><th class="crono-nome-gantt">Mentorado</th>${cabecalho}</tr></thead><tbody>${corpo}</tbody></table></div>`
+    const totais = colsG
+      .map((c) => `<td class="crono-total"><strong>${eventos.filter((e) => dentroCol(c, e)).length}</strong></td>`)
+      .join("");
+    cronoUltimo = { colsG, eventos, dentroCol };
+    el.innerHTML = eventos.length
+      ? `<div class="crono-gantt-wrap"><table class="crono-gantt"><thead><tr><th class="crono-nome-gantt">Tipo</th>${cab}</tr></thead><tbody>${linhasG}<tr class="crono-linha-total"><th class="crono-nome-gantt">Total</th>${totais}</tr></tbody></table></div><div id="crono-detalhe"></div>`
       : `<p class="empty-state">Nenhuma reunião prevista neste período.</p>`;
     return;
   }
@@ -2637,6 +2643,27 @@ function renderCronograma(leads) {
 }
 
 let cronoVisao = "lista";
+let cronoUltimo = { colsG: [], eventos: [], dentroCol: null };
+
+document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
+  const bloco = e.target.closest(".crono-bloco");
+  if (!bloco || !cronoUltimo.dentroCol) return;
+  const col = cronoUltimo.colsG[Number(bloco.dataset.col)];
+  const tipo = bloco.dataset.tipo;
+  const lista = cronoUltimo.eventos.filter((ev) => ev.tipo === tipo && cronoUltimo.dentroCol(col, ev));
+  const nomeTipo = tipo === "onb" ? "onboarding" : tipo;
+  document.getElementById("crono-detalhe").innerHTML = `<div class="crono-detalhe-card">
+    <div class="crono-grupo-titulo">${escapeHtml(col.label)} · ${nomeTipo} · ${cronoPlural(lista.length)}</div>
+    ${lista
+      .map(
+        (ev) => `<div class="crono-evento" data-id="${ev.lead.id}">
+          <span class="crono-data">${cronoFmtDia(ev.data)}</span>
+          <span class="crono-evento-nome">${escapeHtml(ev.lead.nome)}</span>
+        </div>`
+      )
+      .join("")}
+  </div>`;
+});
 
 document.getElementById("cronograma-visao").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-visao]");
