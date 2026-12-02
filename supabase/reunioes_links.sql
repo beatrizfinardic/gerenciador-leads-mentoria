@@ -27,3 +27,6 @@ grant select, insert, update, delete on public.reunioes_links to authenticated;
 
 -- Número da reunião (1ª, 2ª... de 3 meses, 6 meses ou onboarding)
 alter table public.reunioes_links add column if not exists numero int not null default 1;
+
+-- Reunião de onboarding: check de feita (agendada e data já existiam)
+alter table public.leads add column if not exists onboarding_reuniao_feita boolean default false;

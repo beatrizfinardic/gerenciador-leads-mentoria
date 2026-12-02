@@ -213,6 +213,9 @@ const reuniao3mObsInput = document.getElementById("reuniao-3m-obs");
 const reuniao6mFeitaInput = document.getElementById("reuniao-6m-feita");
 const reuniao3mAgendadaInput = document.getElementById("reuniao-3m-agendada");
 const reuniao6mAgendadaInput = document.getElementById("reuniao-6m-agendada");
+const reuniaoOnbFeitaInput = document.getElementById("reuniao-onb-feita");
+const reuniaoOnbAgendadaInput = document.getElementById("reuniao-onb-agendada");
+const reuniaoOnbDataInput = document.getElementById("reuniao-onb-data");
 const reuniao6mDataInput = document.getElementById("reuniao-6m-data");
 const reuniao6mObsInput = document.getElementById("reuniao-6m-obs");
 const faturamento6mesesInput = document.getElementById("faturamento-6meses-input");
@@ -804,6 +807,9 @@ function resetForm() {
   reuniao3mFeitaInput.checked = false;
   reuniao3mAgendadaInput.checked = false;
   reuniao6mAgendadaInput.checked = false;
+  reuniaoOnbFeitaInput.checked = false;
+  reuniaoOnbAgendadaInput.checked = false;
+  reuniaoOnbDataInput.value = "";
   reuniao3mDataInput.value = "";
   reuniao3mObsInput.value = "";
   reuniao6mFeitaInput.checked = false;
@@ -2246,6 +2252,9 @@ form.addEventListener("submit", async (e) => {
     reuniao_3m_obs: statusInput.value === "convertido" ? reuniao3mObsInput.value || null : null,
     reuniao_6m_feita: statusInput.value === "convertido" ? reuniao6mFeitaInput.checked : null,
     reuniao_6m_agendada: statusInput.value === "convertido" ? reuniao6mAgendadaInput.checked : null,
+    onboarding_reuniao_feita: statusInput.value === "convertido" ? reuniaoOnbFeitaInput.checked : null,
+    onboarding_reuniao_agendada: statusInput.value === "convertido" ? reuniaoOnbAgendadaInput.checked : null,
+    onboarding_reuniao_data: statusInput.value === "convertido" ? reuniaoOnbDataInput.value || null : null,
     reuniao_6m_data: statusInput.value === "convertido" ? reuniao6mDataInput.value || null : null,
     reuniao_6m_obs: statusInput.value === "convertido" ? reuniao6mObsInput.value || null : null,
     faturamento_6meses: statusInput.value === "convertido" && faturamento6mesesInput.value ? Number(faturamento6mesesInput.value) : null,
@@ -2502,6 +2511,9 @@ function loadLeadIntoForm(lead) {
   reuniao3mFeitaInput.checked = lead.reuniao_3m_feita === true;
   reuniao3mAgendadaInput.checked = lead.reuniao_3m_agendada === true;
   reuniao6mAgendadaInput.checked = lead.reuniao_6m_agendada === true;
+  reuniaoOnbFeitaInput.checked = lead.onboarding_reuniao_feita === true;
+  reuniaoOnbAgendadaInput.checked = lead.onboarding_reuniao_agendada === true;
+  reuniaoOnbDataInput.value = lead.onboarding_reuniao_data || "";
   reuniao3mDataInput.value = lead.reuniao_3m_data || "";
   reuniao3mObsInput.value = lead.reuniao_3m_obs || "";
   reuniao6mFeitaInput.checked = lead.reuniao_6m_feita === true;
