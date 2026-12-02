@@ -2617,14 +2617,17 @@ function renderCronograma(leads) {
     const colsG = [...(atrasadas.length ? [{ label: "Atrasadas", atraso: true }] : []), ...colunas];
     const dentroCol = (c, e) => (c.atraso ? e.data < inicioJanela : noCol(c, e));
     const cab = colsG.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("");
+    // Largura do bloco proporcional ao número de reuniões (o maior bloco ocupa a célula toda)
+    const contagem = (tipo, c) => eventos.filter((e) => e.tipo === tipo && dentroCol(c, e)).length;
+    const maxG = Math.max(1, ...tipos.flatMap(([tipo]) => colsG.map((c) => contagem(tipo, c))));
     const linhasG = tipos
       .map(([tipo, rotulo]) => {
         const celulas = colsG
           .map((c, i) => {
-            const n = eventos.filter((e) => e.tipo === tipo && dentroCol(c, e)).length;
-            return n
-              ? `<td><button type="button" class="crono-bloco crono-${CRONO_TIPOS[tipo]}" data-tipo="${tipo}" data-col="${i}">${n}</button></td>`
-              : `<td></td>`;
+            const n = contagem(tipo, c);
+            if (!n) return `<td></td>`;
+            const pct = Math.max(14, Math.round((n / maxG) * 100));
+            return `<td><div class="crono-trilho"><button type="button" class="crono-bloco crono-${CRONO_TIPOS[tipo]}" style="width:${pct}%" data-tipo="${tipo}" data-col="${i}">${n}</button></div></td>`;
           })
           .join("");
         return `<tr><th class="crono-nome-gantt"><span class="crono-pill crono-${CRONO_TIPOS[tipo]}">${rotulo}</span></th>${celulas}</tr>`;

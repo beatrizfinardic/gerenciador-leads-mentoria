@@ -1961,3 +1961,17 @@ textarea::placeholder {
   border: none;
   padding: 8px 0;
 }
+
+/* Barras do gráfico proporcionais ao número de reuniões */
+.crono-trilho {
+  width: 100%;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+}
+.crono-trilho .crono-bloco {
+  width: auto;
+  min-width: 28px;
+  text-align: left;
+  white-space: nowrap;
+}
