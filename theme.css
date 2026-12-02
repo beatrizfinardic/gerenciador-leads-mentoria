@@ -2110,3 +2110,86 @@ textarea::placeholder {
 .crono-evento .crono-pill {
   margin-left: auto;
 }
+
+/* Previstas (sem data marcada): contorno tracejado, em vez de barra cheia */
+.previsto.crono-onboarding { background: #fff !important; border: 2px dashed #16a34a !important; }
+.previsto.crono-3m { background: #fff !important; border: 2px dashed #2563eb !important; }
+.previsto.crono-6m { background: #fff !important; border: 2px dashed #ea580c !important; }
+.previsto.crono-12m { background: #fff !important; border: 2px dashed #7c3aed !important; }
+.crono-chip-barra, .crono-bloco { box-sizing: border-box; }
+.crono-pill.previsto { background: #fff !important; border: 2px dashed currentColor; }
+.crono-pill.previsto.crono-onboarding { color: #16a34a; }
+.crono-pill.previsto.crono-3m { color: #2563eb; }
+.crono-pill.previsto.crono-6m { color: #ea580c; }
+.crono-pill.previsto.crono-12m { color: #7c3aed; }
+
+/* Controles da agenda: separados por rótulo, sem parecer botão de ação */
+.crono-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.crono-controle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.crono-controle-rotulo {
+  font-size: 11px;
+  font-weight: 700;
+  color: #78716c;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  min-width: 80px;
+}
+.crono-seletor {
+  display: inline-flex;
+  border: 1px solid #d6d3d1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.crono-opcao {
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #44403c;
+  cursor: pointer;
+}
+.crono-opcao + .crono-opcao {
+  border-left: 1px solid #d6d3d1;
+}
+.crono-opcao.active {
+  background: #1c1917;
+  color: #fff;
+  font-weight: 600;
+}
+.crono-legenda-linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: #44403c;
+}
+.crono-leg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.crono-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.crono-dot.crono-onboarding { background: #16a34a; }
+.crono-dot.crono-3m { background: #2563eb; }
+.crono-dot.crono-6m { background: #ea580c; }
+.crono-dot.crono-12m { background: #7c3aed; }
+.crono-dot.crono-previsto-leg { background: #fff; border: 2px dashed #78716c; }
+.crono-controle[hidden] { display: none; }

@@ -1935,10 +1935,15 @@ function renderMentorados(leads) {
     `)
     .join("");
 
+  const termoInativos = (document.getElementById("inativos-search")?.value || "").toLowerCase().trim();
+  const digitosInativos = termoInativos.replace(/\D/g, "");
   const mentoradosNaoRenovados = leads.filter((l) =>
     (l.status === "nao_renovou" || (l.status === "convertido" && l.renovou === false)) &&
     l.upgrade_emeritos !== true &&
-    l.tipo_mentoria === mentoriaTypeTab
+    l.tipo_mentoria === mentoriaTypeTab &&
+    (termoInativos === "" ||
+      l.nome.toLowerCase().includes(termoInativos) ||
+      (digitosInativos !== "" && (l.whatsapp || "").replace(/\D/g, "").includes(digitosInativos)))
   );
   mentoradosNaoRenovadosEmptyState.hidden = mentoradosNaoRenovados.length !== 0;
   mentoradosNaoRenovadosTbody.innerHTML = mentoradosNaoRenovados
@@ -2012,6 +2017,10 @@ mentoradosMainTabsEl.addEventListener("click", (e) => {
   document.getElementById("tab-renovacoes").hidden = mentoradosMainTab !== "renovacoes";
   document.getElementById("tab-saidos").hidden = mentoradosMainTab !== "saidos";
   document.getElementById("tab-naorenovados").hidden = mentoradosMainTab !== "naorenovados";
+});
+
+document.getElementById("inativos-search")?.addEventListener("input", () => {
+  renderMentorados(leadsCache);
 });
 
 const mentoradosSearchInput = document.getElementById("mentorados-search");
@@ -2469,8 +2478,8 @@ function cronogramaEventos(leads, inicioMes, fimJanela) {
     .forEach((l) => {
       const entrada = parseTimestamp(l.created_at);
       const base = new Date(entrada.getFullYear(), entrada.getMonth(), entrada.getDate());
-      const add = (data, tipo) => {
-        if (data < fimJanela) eventos.push({ lead: l, data, tipo });
+      const add = (data, tipo, agendada = false) => {
+        if (data < fimJanela) eventos.push({ lead: l, data, tipo, agendada });
       };
       if (l.tipo_mentoria === "Mentoria Eméritos") {
         if (l.renovou === false) return;
@@ -2483,15 +2492,15 @@ function cronogramaEventos(leads, inicioMes, fimJanela) {
         add(d, "12m");
       } else {
         if (l.reuniao_3m_feita !== true && entrada >= new Date(ALERTA_3M_ENTRADA_A_PARTIR_DE + "T00:00:00")) {
-          add(l.reuniao_3m_data ? new Date(l.reuniao_3m_data + "T00:00:00") : addMonthsToDate(base, 3), "3m");
+          add(l.reuniao_3m_data ? new Date(l.reuniao_3m_data + "T00:00:00") : addMonthsToDate(base, 3), "3m", !!l.reuniao_3m_data || l.reuniao_3m_agendada === true);
         }
         if (l.renovou !== true && l.renovou !== false && l.reuniao_6m_feita !== true) {
-          add(l.reuniao_6m_data ? new Date(l.reuniao_6m_data + "T00:00:00") : addMonthsToDate(base, 6), "6m");
+          add(l.reuniao_6m_data ? new Date(l.reuniao_6m_data + "T00:00:00") : addMonthsToDate(base, 6), "6m", !!l.reuniao_6m_data || l.reuniao_6m_agendada === true);
         }
       }
       if (l.onboarding_reuniao_feita !== true && l.onboarding_reuniao_data) {
         const dataOnb = new Date(l.onboarding_reuniao_data + "T00:00:00");
-        if (dataOnb >= inicioMes) add(dataOnb, "onb");
+        if (dataOnb >= inicioMes) add(dataOnb, "onb", true);
       }
     });
   return eventos;
@@ -2623,16 +2632,20 @@ function renderCronograma(leads) {
     const dentroCol = (c, e) => (c.atraso ? e.data < inicioJanela : noCol(c, e));
     const cab = colsG.map((c, i) => `<th data-col="${i}" title="Ver todas as reuniões deste período">${escapeHtml(c.label)}</th>`).join("");
     // Largura do bloco proporcional ao número de reuniões (o maior bloco ocupa a célula toda)
-    const contagem = (tipo, c) => eventos.filter((e) => e.tipo === tipo && dentroCol(c, e)).length;
-    const maxG = Math.max(1, ...tipos.flatMap(([tipo]) => colsG.map((c) => contagem(tipo, c))));
+    const contagem = (tipo, c, ag) => eventos.filter((e) => e.tipo === tipo && e.agendada === ag && dentroCol(c, e)).length;
+    const maxG = Math.max(1, ...tipos.flatMap(([tipo]) => colsG.flatMap((c) => [true, false].map((ag) => contagem(tipo, c, ag)))));
     const linhasG = tipos
       .map(([tipo, rotulo]) => {
         const celulas = colsG
           .map((c, i) => {
-            const n = contagem(tipo, c);
-            if (!n) return `<td></td>`;
-            const pct = Math.max(2, (n / maxG) * 100);
-            return `<td><div class="crono-trilho"><button type="button" class="crono-bloco crono-${CRONO_TIPOS[tipo]}" style="width:${pct.toFixed(1)}%" data-tipo="${tipo}" data-col="${i}" aria-label="${n} reuniões"></button><span class="crono-num">${n}</span></div></td>`;
+            const partes = [true, false]
+              .map((ag) => ({ ag, n: contagem(tipo, c, ag) }))
+              .filter((x) => x.n)
+              .map(({ ag, n }) => {
+                const pct = Math.max(2, (n / maxG) * 100);
+                return `<div class="crono-trilho"><button type="button" class="crono-bloco crono-${CRONO_TIPOS[tipo]}${ag ? "" : " previsto"}" style="width:${pct.toFixed(1)}%" data-tipo="${tipo}" data-col="${i}" data-ag="${ag ? 1 : 0}" title="${n} ${ag ? "agendada" : "prevista"}"></button><span class="crono-num">${n} ${ag ? "" : "previstas"}</span></div>`;
+              });
+            return `<td>${partes.join("")}</td>`;
           })
           .join("");
         return `<tr><th class="crono-nome-gantt"><span class="crono-pill crono-${CRONO_TIPOS[tipo]}">${rotulo}</span></th>${celulas}</tr>`;
@@ -2663,9 +2676,9 @@ function cronoMostrarDetalhe(titulo, lista) {
     ${ordenada
       .map(
         (ev) => `<div class="crono-evento" data-id="${ev.lead.id}">
-          <span class="crono-data">${cronoFmtDia(ev.data)}</span>
+          <span class="crono-data">${ev.agendada ? cronoFmtDia(ev.data) : ""}</span>
           <span class="crono-evento-nome">${escapeHtml(ev.lead.nome)}</span>
-          <span class="crono-pill crono-${CRONO_TIPOS[ev.tipo]}">${ev.tipo === "onb" ? "onboarding" : ev.tipo}</span>
+          <span class="crono-pill crono-${CRONO_TIPOS[ev.tipo]}${ev.agendada ? "" : " previsto"}">${ev.tipo === "onb" ? "onboarding" : ev.tipo}${ev.agendada ? "" : " (prevista)"}</span>
         </div>`
       )
       .join("")}
@@ -2699,7 +2712,7 @@ function renderCronoCalendario(leads, el) {
   // Contagem por dia e tipo; a barra de cada dia é proporcional ao maior número do mês
   const contagem = {};
   cronoCalEventos.forEach((e) => {
-    const chave = `${isoFromDate(e.data)}|${e.tipo}`;
+    const chave = `${isoFromDate(e.data)}|${e.tipo}|${e.agendada ? 1 : 0}`;
     contagem[chave] = (contagem[chave] || 0) + 1;
   });
   const maxDia = Math.max(1, ...Object.values(contagem));
@@ -2710,13 +2723,14 @@ function renderCronoCalendario(leads, el) {
     const iso = isoFromDate(d);
     const foraDoMes = d.getMonth() !== mes.getMonth();
     const chips = ["onb", "3m", "6m", "12m"]
-      .map((t) => ({ t, n: contagem[`${iso}|${t}`] || 0 }))
+      .flatMap((t) => [1, 0].map((ag) => ({ t, ag, n: contagem[`${iso}|${t}|${ag}`] || 0 })))
       .filter((x) => x.n)
-      .map(({ t, n }) => {
+      .map(({ t, ag, n }) => {
         const pct = Math.max(4, (n / maxDia) * 100).toFixed(1);
-        return `<button type="button" class="cal-linha" data-dia="${iso}" data-tipo="${t}" title="${n} ${t === "onb" ? "onboarding" : t}">
-          <span class="cal-trilho"><span class="crono-chip-barra crono-${CRONO_TIPOS[t]}" style="width:${pct}%"></span></span>
-          <b>${n}</b>
+        const nomeT = t === "onb" ? "onboarding" : t;
+        return `<button type="button" class="cal-linha" data-dia="${iso}" data-tipo="${t}" title="${n} ${nomeT} ${ag ? "agendada" : "prevista"}">
+          <span class="cal-trilho"><span class="crono-chip-barra crono-${CRONO_TIPOS[t]}${ag ? "" : " previsto"}" style="width:${pct}%"></span></span>
+          <b>${n}${ag ? "" : " prev."}</b>
         </button>`;
       })
       .join("");
@@ -2803,7 +2817,7 @@ document.getElementById("cronograma-visao").addEventListener("click", (e) => {
   if (!btn) return;
   cronoVisao = btn.dataset.visao;
   document.querySelectorAll("#cronograma-visao [data-visao]").forEach((b) => b.classList.toggle("active", b === btn));
-  document.getElementById("cronograma-modos").hidden = cronoVisao === "calendario";
+  document.getElementById("crono-controle-periodo").hidden = cronoVisao === "calendario";
   renderCronograma(leadsCache);
 });
 

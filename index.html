@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261028" />
   <link rel="stylesheet" href="faturamento.css?v=2" />
-  <link rel="stylesheet" href="theme.css?v=62" />
+  <link rel="stylesheet" href="theme.css?v=64" />
   <link rel="icon" type="image/png" href="assets/conterato-logo.png" />
 </head>
 <body>
@@ -854,6 +854,9 @@
 
       <div id="tab-naorenovados" hidden>
         <h3 class="subsection-title">Mentorados inativos (não renovaram)</h3>
+        <div class="filters">
+          <input type="text" id="inativos-search" placeholder="Buscar inativo por nome ou telefone..." class="search-input" />
+        </div>
         <div class="table-wrapper">
           <table id="mentorados-naorenovados-table">
             <thead>
@@ -949,20 +952,30 @@
         </div>
         <div id="alertas-cronograma" hidden>
           <h3 class="subsection-title">Agenda de reuniões</h3>
-          <div class="status-tabs" id="cronograma-modos" hidden>
-            <button type="button" class="status-tab" data-crono="diario">Dia (próximos 14)</button>
-            <button type="button" class="status-tab active" data-crono="semanal">Semana (próximas 12)</button>
-            <button type="button" class="status-tab" data-crono="mensal">Mês (próximos 12)</button>
+          <div class="crono-controles">
+            <div class="crono-controle" id="crono-controle-periodo" hidden>
+              <span class="crono-controle-rotulo">Período</span>
+              <div class="crono-seletor" id="cronograma-modos">
+                <button type="button" class="crono-opcao" data-crono="diario">Dia</button>
+                <button type="button" class="crono-opcao active" data-crono="semanal">Semana</button>
+                <button type="button" class="crono-opcao" data-crono="mensal">Mês</button>
+              </div>
+            </div>
+            <div class="crono-controle">
+              <span class="crono-controle-rotulo">Ver como</span>
+              <div class="crono-seletor" id="cronograma-visao">
+                <button type="button" class="crono-opcao active" data-visao="calendario">Calendário</button>
+                <button type="button" class="crono-opcao" data-visao="gantt">Gráfico</button>
+              </div>
+            </div>
           </div>
-          <div class="crono-legenda">
-            <span class="crono-pill crono-onboarding">onboarding</span>
-            <span class="crono-pill crono-3m">3m</span>
-            <span class="crono-pill crono-6m">6m (renovação)</span>
-            <span class="crono-pill crono-12m">12m (Eméritos)</span>
-          </div>
-          <div class="status-tabs" id="cronograma-visao">
-            <button type="button" class="status-tab active" data-visao="calendario">Calendário</button>
-            <button type="button" class="status-tab" data-visao="gantt">Gráfico</button>
+          <div class="crono-legenda-linha">
+            <span class="crono-controle-rotulo">Legenda</span>
+            <span class="crono-leg"><i class="crono-dot crono-onboarding"></i>Onboarding</span>
+            <span class="crono-leg"><i class="crono-dot crono-3m"></i>3 meses</span>
+            <span class="crono-leg"><i class="crono-dot crono-6m"></i>Renovação (6 meses)</span>
+            <span class="crono-leg"><i class="crono-dot crono-12m"></i>Renovação (12 meses, Eméritos)</span>
+            <span class="crono-leg"><i class="crono-dot crono-previsto-leg"></i>Prevista (sem data marcada)</span>
           </div>
           <div id="cronograma-resumo"></div>
           <div id="cronograma-tabela"></div>
@@ -1331,7 +1344,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="home.js?v=5"></script>
-  <script src="script.js?v=20261202s"></script>
+  <script src="script.js?v=20261202w"></script>
   <script src="eventos.js?v=7"></script>
   <script src="onboarding.js?v=3"></script>
 </body>
