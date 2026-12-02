@@ -1846,3 +1846,52 @@ textarea::placeholder {
   cursor: pointer;
   font-weight: 600;
 }
+
+/* Cronograma em modo gantt */
+.crono-gantt-wrap {
+  overflow-x: auto;
+  border: 1px solid #f3e8e0;
+  border-radius: 10px;
+}
+.crono-gantt {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 12px;
+}
+.crono-gantt th,
+.crono-gantt td {
+  border: 1px solid #f5f5f4;
+  padding: 4px;
+  vertical-align: top;
+  min-width: 120px;
+}
+.crono-gantt thead th {
+  background: #fff7ed;
+  color: #9a3412;
+  text-transform: capitalize;
+  text-align: center;
+}
+.crono-gantt .crono-nome-gantt {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  min-width: 180px;
+  text-align: left;
+  font-weight: 600;
+}
+.crono-gantt thead .crono-nome-gantt {
+  background: #fff7ed;
+}
+.crono-barra {
+  color: #fff;
+  border-radius: 6px;
+  padding: 3px 6px;
+  margin-bottom: 3px;
+  font-weight: 600;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
