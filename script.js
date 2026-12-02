@@ -2621,7 +2621,7 @@ function renderCronograma(leads) {
     ];
     const colsG = [...(atrasadas.length ? [{ label: "Atrasadas", atraso: true }] : []), ...colunas];
     const dentroCol = (c, e) => (c.atraso ? e.data < inicioJanela : noCol(c, e));
-    const cab = colsG.map((c) => `<th>${escapeHtml(c.label)}</th>`).join("");
+    const cab = colsG.map((c, i) => `<th data-col="${i}" title="Ver todas as reuniões deste período">${escapeHtml(c.label)}</th>`).join("");
     // Largura do bloco proporcional ao número de reuniões (o maior bloco ocupa a célula toda)
     const contagem = (tipo, c) => eventos.filter((e) => e.tipo === tipo && dentroCol(c, e)).length;
     const maxG = Math.max(1, ...tipos.flatMap(([tipo]) => colsG.map((c) => contagem(tipo, c))));
@@ -2652,6 +2652,34 @@ function renderCronograma(leads) {
 }
 
 let cronoVisao = "calendario";
+
+// Mostra embaixo do gráfico/calendário a lista de reuniões de um período (nomes clicáveis)
+function cronoMostrarDetalhe(titulo, lista) {
+  const det = document.getElementById("crono-detalhe");
+  if (!det) return;
+  const ordenada = [...lista].sort((a, b) => a.data - b.data);
+  det.innerHTML = `<div class="crono-detalhe-card">
+    <div class="crono-grupo-titulo">${escapeHtml(titulo)} · ${cronoPlural(ordenada.length)}</div>
+    ${ordenada
+      .map(
+        (ev) => `<div class="crono-evento" data-id="${ev.lead.id}">
+          <span class="crono-data">${cronoFmtDia(ev.data)}</span>
+          <span class="crono-evento-nome">${escapeHtml(ev.lead.nome)}</span>
+          <span class="crono-pill crono-${CRONO_TIPOS[ev.tipo]}">${ev.tipo === "onb" ? "onboarding" : ev.tipo}</span>
+        </div>`
+      )
+      .join("")}
+  </div>`;
+  det.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
+  const th = e.target.closest("th[data-col]");
+  if (!th || !cronoUltimo.dentroCol) return;
+  const col = cronoUltimo.colsG[Number(th.dataset.col)];
+  const lista = cronoUltimo.eventos.filter((ev) => cronoUltimo.dentroCol(col, ev));
+  cronoMostrarDetalhe(col.label, lista);
+});
 let cronoCalMes = null;
 let cronoCalEventos = [];
 
@@ -2668,21 +2696,31 @@ function renderCronoCalendario(leads, el) {
   const inicioGrid = new Date(mes.getFullYear(), mes.getMonth(), 1 - deslocamento);
   const hojeIso = todayISO();
 
+  // Contagem por dia e tipo; a barra de cada dia é proporcional ao maior número do mês
+  const contagem = {};
+  cronoCalEventos.forEach((e) => {
+    const chave = `${isoFromDate(e.data)}|${e.tipo}`;
+    contagem[chave] = (contagem[chave] || 0) + 1;
+  });
+  const maxDia = Math.max(1, ...Object.values(contagem));
+
   const celulas = [];
   for (let i = 0; i < totalCelulas; i++) {
     const d = new Date(inicioGrid.getFullYear(), inicioGrid.getMonth(), inicioGrid.getDate() + i);
     const iso = isoFromDate(d);
     const foraDoMes = d.getMonth() !== mes.getMonth();
-    const doDia = cronoCalEventos.filter((e) => isoFromDate(e.data) === iso);
     const chips = ["onb", "3m", "6m", "12m"]
-      .map((t) => ({ t, n: doDia.filter((e) => e.tipo === t).length }))
+      .map((t) => ({ t, n: contagem[`${iso}|${t}`] || 0 }))
       .filter((x) => x.n)
-      .map(
-        ({ t, n }) =>
-          `<button type="button" class="crono-chip crono-${CRONO_TIPOS[t]}" data-dia="${iso}" data-tipo="${t}">${n} ${t === "onb" ? "onboarding" : t}</button>`
-      )
+      .map(({ t, n }) => {
+        const pct = Math.max(4, (n / maxDia) * 100).toFixed(1);
+        return `<button type="button" class="cal-linha" data-dia="${iso}" data-tipo="${t}" title="${n} ${t === "onb" ? "onboarding" : t}">
+          <span class="cal-trilho"><span class="crono-chip-barra crono-${CRONO_TIPOS[t]}" style="width:${pct}%"></span></span>
+          <b>${n}</b>
+        </button>`;
+      })
       .join("");
-    celulas.push(`<div class="cal-dia${foraDoMes ? " fora" : ""}${iso === hojeIso ? " hoje" : ""}">
+    celulas.push(`<div class="cal-dia${foraDoMes ? " fora" : ""}${iso === hojeIso ? " hoje" : ""}" data-dia="${iso}">
       <div class="cal-num">${d.getDate()}</div>
       ${chips}
     </div>`);
@@ -2712,8 +2750,16 @@ document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
     renderCronograma(leadsCache);
     return;
   }
-  const chip = e.target.closest(".crono-chip");
-  if (!chip) return;
+  const chip = e.target.closest(".cal-linha");
+  if (!chip) {
+    const diaEl = e.target.closest(".cal-dia");
+    if (!diaEl) return;
+    const isoDia = diaEl.dataset.dia;
+    const listaDia = cronoCalEventos.filter((ev) => isoFromDate(ev.data) === isoDia);
+    const [anoD, mesD, diaD] = isoDia.split("-");
+    cronoMostrarDetalhe(`${diaD}/${mesD}/${anoD}`, listaDia);
+    return;
+  }
   const dia = chip.dataset.dia;
   const tipo = chip.dataset.tipo;
   const lista = cronoCalEventos.filter((ev) => isoFromDate(ev.data) === dia && ev.tipo === tipo);

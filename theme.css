@@ -2062,3 +2062,51 @@ textarea::placeholder {
     padding: 2px 5px;
   }
 }
+
+/* Calendário: barras proporcionais ao número de reuniões do dia */
+.cal-linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 2px 0;
+  cursor: pointer;
+  min-width: 0;
+}
+.cal-linha b {
+  font-size: 12px;
+  color: #1c1917;
+  min-width: 14px;
+  text-align: right;
+}
+.cal-trilho {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.crono-chip-barra {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  max-width: 100%;
+}
+.cal-linha:hover .crono-chip-barra {
+  filter: brightness(1.1);
+}
+
+/* Itens clicáveis no cronograma */
+.crono-gantt thead th[data-col] {
+  cursor: pointer;
+}
+.crono-gantt thead th[data-col]:hover {
+  background: #ffedd5;
+}
+.cal-dia {
+  cursor: pointer;
+}
+.crono-evento .crono-pill {
+  margin-left: auto;
+}
