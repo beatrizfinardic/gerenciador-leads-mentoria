@@ -1917,3 +1917,47 @@ textarea::placeholder {
   border-radius: 10px;
   overflow: hidden;
 }
+
+/* Gantt: mais espaçado e barras finas, no estilo do gráfico de referência */
+.crono-gantt {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.crono-gantt th,
+.crono-gantt td {
+  padding: 14px 10px;
+  min-width: 150px;
+  height: 58px;
+  vertical-align: middle;
+  border: none;
+  border-bottom: 1px dashed #e7e5e4;
+}
+.crono-gantt thead th {
+  padding: 12px 10px;
+  border-bottom: none;
+  border-radius: 6px;
+  margin: 2px;
+}
+.crono-gantt .crono-nome-gantt {
+  min-width: 170px;
+}
+.crono-gantt .crono-pill {
+  font-size: 12px;
+  padding: 4px 10px;
+}
+.crono-bloco {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 22px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.crono-gantt .crono-linha-total td,
+.crono-gantt .crono-linha-total th {
+  border-top: 2px solid #fed7aa;
+}
+.crono-gantt-wrap {
+  border: none;
+  padding: 8px 0;
+}
