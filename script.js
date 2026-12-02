@@ -1643,7 +1643,7 @@ function renderAlertas(leads) {
   );
 
   alertasContagem = { m3: reunioes3m.length, m6: reunioes6m.length, m12: reunioes12m.length };
-  renderCronograma(leads);
+  carregarLinksTodos().then(() => renderCronograma(leads));
   document.getElementById("alert-3m-empty").hidden = reunioes3m.length !== 0;
   document.getElementById("alert-3m-tbody").innerHTML = reunioes3m
     .map((a) => `
@@ -2427,6 +2427,7 @@ document.addEventListener("click", async (e) => {
     data.novo = true;
     linksReunioesAtuais.push(data);
     renderLinksEtapa(etapa);
+    carregarLinksTodos().then(() => renderCronograma(leadsCache));
     return;
   }
 
@@ -2442,6 +2443,7 @@ document.addEventListener("click", async (e) => {
     }
     linksReunioesAtuais = linksReunioesAtuais.filter((x) => x.id !== id);
     renderLinksEtapa(linha.etapa);
+    carregarLinksTodos().then(() => renderCronograma(leadsCache));
   }
 });
 
@@ -2463,6 +2465,7 @@ document.addEventListener("change", async (e) => {
   if (linha) {
     linha[campo] = valor;
     caixa.querySelector("summary").textContent = `Reunião nº ${linha.numero || 1} · ${linha.data ? formatDateBR(linha.data) : "sem data"}`;
+    carregarLinksTodos().then(() => renderCronograma(leadsCache));
   }
 });
 
@@ -2470,6 +2473,18 @@ document.addEventListener("change", async (e) => {
 
 const CRONO_MESES = 12;
 const CRONO_TIPOS = { "3m": "3m", "6m": "6m", "12m": "12m", onb: "onboarding" };
+
+// Reuniões cadastradas nas caixinhas (reunioes_links), usadas pelo cronograma
+let linksTodosCache = [];
+
+async function carregarLinksTodos() {
+  const { data, error } = await sb.from("reunioes_links").select("*");
+  if (error) {
+    alert("Erro ao carregar reuniões: " + error.message);
+    return;
+  }
+  linksTodosCache = data || [];
+}
 
 function cronogramaEventos(leads, inicioMes, fimJanela) {
   const eventos = [];
@@ -2481,6 +2496,13 @@ function cronogramaEventos(leads, inicioMes, fimJanela) {
       const add = (data, tipo, agendada = false) => {
         if (data < fimJanela) eventos.push({ lead: l, data, tipo, agendada });
       };
+      // Datas das caixinhas (cada renovação tem a sua linha, com data preenchida)
+      const datasDe = (etapa) =>
+        linksTodosCache
+          .filter((r) => r.lead_id === l.id && r.etapa === etapa && r.data)
+          .map((r) => new Date(r.data + "T00:00:00"))
+          .filter((d) => d >= inicioMes);
+
       if (l.tipo_mentoria === "Mentoria Eméritos") {
         if (l.renovou === false) return;
         let k = 1;
@@ -2491,20 +2513,32 @@ function cronogramaEventos(leads, inicioMes, fimJanela) {
         }
         add(d, "12m");
       } else {
-        if (l.reuniao_3m_feita !== true && entrada >= new Date(ALERTA_3M_ENTRADA_A_PARTIR_DE + "T00:00:00")) {
+        const datas3 = datasDe("3m");
+        if (datas3.length) {
+          datas3.forEach((d) => add(d, "3m", true));
+        } else if (l.reuniao_3m_feita !== true && entrada >= new Date(ALERTA_3M_ENTRADA_A_PARTIR_DE + "T00:00:00")) {
           add(l.reuniao_3m_data ? new Date(l.reuniao_3m_data + "T00:00:00") : addMonthsToDate(base, 3), "3m", !!l.reuniao_3m_data || l.reuniao_3m_agendada === true);
         }
-        if (l.renovou !== true && l.renovou !== false && l.reuniao_6m_feita !== true) {
+
+        const datas6 = datasDe("6m");
+        if (datas6.length) {
+          datas6.forEach((d) => add(d, "6m", true));
+        } else if (l.renovou !== true && l.renovou !== false && l.reuniao_6m_feita !== true) {
           add(l.reuniao_6m_data ? new Date(l.reuniao_6m_data + "T00:00:00") : addMonthsToDate(base, 6), "6m", !!l.reuniao_6m_data || l.reuniao_6m_agendada === true);
         }
       }
-      if (l.onboarding_reuniao_feita !== true && l.onboarding_reuniao_data) {
+
+      const datasOnb = datasDe("onboarding");
+      if (datasOnb.length) {
+        datasOnb.forEach((d) => add(d, "onb", true));
+      } else if (l.onboarding_reuniao_feita !== true && l.onboarding_reuniao_data) {
         const dataOnb = new Date(l.onboarding_reuniao_data + "T00:00:00");
         if (dataOnb >= inicioMes) add(dataOnb, "onb", true);
       }
     });
   return eventos;
 }
+
 
 let cronoModo = "semanal";
 
