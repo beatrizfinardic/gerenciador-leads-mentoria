@@ -2587,6 +2587,11 @@ function renderCronograma(leads) {
     : "";
   resumoEl.innerHTML = alertaOnb;
 
+  if (cronoVisao === "calendario") {
+    renderCronoCalendario(leads, el);
+    return;
+  }
+
   // Lista detalhada: só períodos com reunião
   const linhaEvento = (e) => {
     const nomeTipo = e.tipo === "onb" ? "onboarding" : e.tipo;
@@ -2646,7 +2651,85 @@ function renderCronograma(leads) {
   el.innerHTML = html || `<p class="empty-state">Nenhuma reunião prevista neste período.</p>`;
 }
 
-let cronoVisao = "gantt";
+let cronoVisao = "calendario";
+let cronoCalMes = null;
+let cronoCalEventos = [];
+
+function renderCronoCalendario(leads, el) {
+  const hoje = new Date(todayISO() + "T00:00:00");
+  if (!cronoCalMes) cronoCalMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+  const mes = cronoCalMes;
+  const fimMes = addMonthsToDate(mes, 1);
+  cronoCalEventos = cronogramaEventos(leads, mes, fimMes).filter((e) => e.data >= mes && e.data < fimMes);
+
+  const diasNoMes = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+  const deslocamento = (mes.getDay() + 6) % 7; // semana começa na segunda
+  const totalCelulas = Math.ceil((deslocamento + diasNoMes) / 7) * 7;
+  const inicioGrid = new Date(mes.getFullYear(), mes.getMonth(), 1 - deslocamento);
+  const hojeIso = todayISO();
+
+  const celulas = [];
+  for (let i = 0; i < totalCelulas; i++) {
+    const d = new Date(inicioGrid.getFullYear(), inicioGrid.getMonth(), inicioGrid.getDate() + i);
+    const iso = isoFromDate(d);
+    const foraDoMes = d.getMonth() !== mes.getMonth();
+    const doDia = cronoCalEventos.filter((e) => isoFromDate(e.data) === iso);
+    const chips = ["onb", "3m", "6m", "12m"]
+      .map((t) => ({ t, n: doDia.filter((e) => e.tipo === t).length }))
+      .filter((x) => x.n)
+      .map(
+        ({ t, n }) =>
+          `<button type="button" class="crono-chip crono-${CRONO_TIPOS[t]}" data-dia="${iso}" data-tipo="${t}">${n} ${t === "onb" ? "onboarding" : t}</button>`
+      )
+      .join("");
+    celulas.push(`<div class="cal-dia${foraDoMes ? " fora" : ""}${iso === hojeIso ? " hoje" : ""}">
+      <div class="cal-num">${d.getDate()}</div>
+      ${chips}
+    </div>`);
+  }
+
+  const nomeMes = mes.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const cabecalho = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((d) => `<div class="cal-cab">${d}</div>`).join("");
+
+  el.innerHTML = `<div class="cal-nav">
+      <button type="button" class="status-tab" data-cal="ant">‹ Mês anterior</button>
+      <strong class="cal-titulo">${nomeMes}</strong>
+      <button type="button" class="status-tab" data-cal="hoje">Hoje</button>
+      <button type="button" class="status-tab" data-cal="prox">Próximo mês ›</button>
+    </div>
+    <div class="cal-grid">${cabecalho}${celulas.join("")}</div>
+    <div id="crono-detalhe"></div>`;
+}
+
+document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
+  const nav = e.target.closest("[data-cal]");
+  if (nav) {
+    const hoje = new Date(todayISO() + "T00:00:00");
+    const base = cronoCalMes || new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    if (nav.dataset.cal === "ant") cronoCalMes = addMonthsToDate(base, -1);
+    else if (nav.dataset.cal === "prox") cronoCalMes = addMonthsToDate(base, 1);
+    else cronoCalMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    renderCronograma(leadsCache);
+    return;
+  }
+  const chip = e.target.closest(".crono-chip");
+  if (!chip) return;
+  const dia = chip.dataset.dia;
+  const tipo = chip.dataset.tipo;
+  const lista = cronoCalEventos.filter((ev) => isoFromDate(ev.data) === dia && ev.tipo === tipo);
+  const [ano, mesNum, diaNum] = dia.split("-");
+  const nomeTipo = tipo === "onb" ? "onboarding" : tipo;
+  document.getElementById("crono-detalhe").innerHTML = `<div class="crono-detalhe-card">
+    <div class="crono-grupo-titulo">${diaNum}/${mesNum}/${ano} · ${nomeTipo} · ${cronoPlural(lista.length)}</div>
+    ${lista
+      .map(
+        (ev) => `<div class="crono-evento" data-id="${ev.lead.id}">
+          <span class="crono-evento-nome">${escapeHtml(ev.lead.nome)}</span>
+        </div>`
+      )
+      .join("")}
+  </div>`;
+});
 let cronoUltimo = { colsG: [], eventos: [], dentroCol: null };
 
 document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
@@ -2674,6 +2757,7 @@ document.getElementById("cronograma-visao").addEventListener("click", (e) => {
   if (!btn) return;
   cronoVisao = btn.dataset.visao;
   document.querySelectorAll("#cronograma-visao [data-visao]").forEach((b) => b.classList.toggle("active", b === btn));
+  document.getElementById("cronograma-modos").hidden = cronoVisao === "calendario";
   renderCronograma(leadsCache);
 });
 
