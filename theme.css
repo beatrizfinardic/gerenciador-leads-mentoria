@@ -1825,3 +1825,24 @@ textarea::placeholder {
   font-weight: 600;
   font-size: 14px;
 }
+
+/* Alerta de onboarding sem data no cronograma */
+.crono-alerta {
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.crono-alerta-nome {
+  display: inline-block;
+  margin: 4px 6px 0 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #fca5a5;
+  cursor: pointer;
+  font-weight: 600;
+}

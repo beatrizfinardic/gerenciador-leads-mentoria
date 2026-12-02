@@ -2490,7 +2490,8 @@ function cronogramaEventos(leads, inicioMes, fimJanela) {
         }
       }
       if (l.onboarding_reuniao_feita !== true && l.onboarding_reuniao_data) {
-        add(new Date(l.onboarding_reuniao_data + "T00:00:00"), "onb");
+        const dataOnb = new Date(l.onboarding_reuniao_data + "T00:00:00");
+        if (dataOnb >= inicioMes) add(dataOnb, "onb");
       }
     });
   return eventos;
@@ -2538,6 +2539,9 @@ function cronoPlural(n) {
   return n === 1 ? "1 reunião" : `${n} reuniões`;
 }
 
+// Onboarding é acompanhado só para entradas a partir desta data (as anteriores já estão em dia)
+const ONB_CONTROLE_A_PARTIR_DE = "2026-12-02";
+
 function renderCronograma(leads) {
   const resumoEl = document.getElementById("cronograma-resumo");
   const el = document.getElementById("cronograma-tabela");
@@ -2562,7 +2566,25 @@ function renderCronograma(leads) {
     const cls = evs.length === 0 ? "vazio" : evs.length === max ? "top" : "";
     cartoes.push(`<div class="crono-card ${cls}"><div class="crono-card-data">${escapeHtml(col.label)}</div><div class="crono-card-total">${evs.length}</div><div class="crono-card-sub">${renov} renov.</div></div>`);
   });
-  resumoEl.innerHTML = `<div class="crono-resumo-grid">${cartoes.join("")}</div>`;
+  // Alerta: onboarding sem data marcada (só entradas a partir de ONB_CONTROLE_A_PARTIR_DE)
+  const dataMinOnb = new Date(ONB_CONTROLE_A_PARTIR_DE + "T00:00:00");
+  const onbSemData = leads.filter(
+    (l) =>
+      l.status === "convertido" &&
+      l.created_at &&
+      parseTimestamp(l.created_at) >= dataMinOnb &&
+      l.onboarding_reuniao_feita !== true &&
+      !l.onboarding_reuniao_data
+  );
+  const alertaOnb = onbSemData.length
+    ? `<div class="crono-alerta">
+        <strong>Onboarding sem data marcada (${onbSemData.length})</strong>
+        <div>${onbSemData
+          .map((l) => `<span class="crono-alerta-nome" data-id="${l.id}">${escapeHtml(l.nome)}</span>`)
+          .join("")}</div>
+      </div>`
+    : "";
+  resumoEl.innerHTML = `${alertaOnb}<div class="crono-resumo-grid">${cartoes.join("")}</div>`;
 
   // Lista detalhada: só períodos com reunião
   const linhaEvento = (e) => {
@@ -2592,6 +2614,14 @@ document.getElementById("cronograma-modos").addEventListener("click", (e) => {
   cronoModo = btn.dataset.crono;
   document.querySelectorAll("#cronograma-modos [data-crono]").forEach((b) => b.classList.toggle("active", b === btn));
   renderCronograma(leadsCache);
+});
+
+document.getElementById("cronograma-resumo").addEventListener("click", (e) => {
+  const nome = e.target.closest(".crono-alerta-nome");
+  if (!nome) return;
+  loadLeadIntoForm(leadsCache.find((l) => l.id === nome.dataset.id));
+  document.querySelector('.nav-tab[data-section="leads"]').click();
+  window.scrollTo(0, 0);
 });
 
 document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
