@@ -2330,80 +2330,115 @@ if (mentoradoForm) {
   });
 }
 
-/* ---------- Links de transcrição e gravação por reunião ---------- */
+/* ---------- Reuniões com links (transcrição e gravação): uma caixinha por reunião ---------- */
 
-const link3mTranscricaoInput = document.getElementById("link-3m-transcricao");
-const link3mGravacaoInput = document.getElementById("link-3m-gravacao");
-const link6mTranscricaoInput = document.getElementById("link-6m-transcricao");
-const link6mGravacaoInput = document.getElementById("link-6m-gravacao");
 let linksReunioesAtuais = [];
+let linksLeadId = null;
 
-function setLinksReunioesDisabled(disabled) {
-  [link3mTranscricaoInput, link3mGravacaoInput, link6mTranscricaoInput, link6mGravacaoInput].forEach((el) => {
-    el.disabled = disabled;
-  });
+function linkReuniaoCaixaHtml(r) {
+  const dataTxt = r.data ? formatDateBR(r.data) : "sem data";
+  return `<details class="reuniao-caixa" data-rl-id="${r.id}" ${r.novo ? "open" : ""}>
+    <summary>Reunião nº ${r.numero || 1} · ${dataTxt}</summary>
+    <div class="reuniao-caixa-campos">
+      <label>Número da reunião<input type="number" min="1" step="1" data-rl="numero" value="${r.numero || 1}" /></label>
+      <label>Data da reunião<input type="date" data-rl="data" value="${r.data || ""}" /></label>
+      <label>Link da transcrição<input type="text" data-rl="link_transcricao" value="${escapeHtml(r.link_transcricao || "")}" placeholder="Cole o link" /></label>
+      <label>Link da gravação<input type="text" data-rl="link_gravacao" value="${escapeHtml(r.link_gravacao || "")}" placeholder="Cole o link" /></label>
+      <button type="button" class="btn btn-secondary btn-small" data-rl="remover">Remover reunião</button>
+    </div>
+  </details>`;
+}
+
+function renderLinksEtapa(etapa) {
+  const box = document.querySelector(`.links-reuniao[data-etapa="${etapa}"]`);
+  if (!box) return;
+  const rows = linksReunioesAtuais
+    .filter((x) => x.etapa === etapa)
+    .sort((a, b) => (a.numero || 1) - (b.numero || 1) || String(a.data || "").localeCompare(String(b.data || "")));
+  box.querySelector(".links-reuniao-lista").innerHTML = rows.length
+    ? rows.map(linkReuniaoCaixaHtml).join("")
+    : `<p class="reunioes-links-vazio">Nenhuma reunião cadastrada.</p>`;
+  box.querySelector(".links-reuniao-add").disabled = !linksLeadId;
+}
+
+function renderTodosLinks() {
+  ["onboarding", "3m", "6m"].forEach(renderLinksEtapa);
 }
 
 async function carregarLinksReunioes(leadId) {
+  linksLeadId = leadId || null;
   linksReunioesAtuais = [];
-  [link3mTranscricaoInput, link3mGravacaoInput, link6mTranscricaoInput, link6mGravacaoInput].forEach((el) => (el.value = ""));
-  setLinksReunioesDisabled(!leadId);
-  if (!leadId) return;
-  const { data, error } = await sb.from("reunioes_links").select("*").eq("lead_id", leadId);
-  if (error) {
-    alert("Erro ao carregar links das reuniões: " + error.message);
+  if (!linksLeadId) {
+    renderTodosLinks();
     return;
-  }
-  linksReunioesAtuais = data || [];
-  const linha3m = linksReunioesAtuais.find((x) => x.etapa === "3m") || {};
-  const linha6m = linksReunioesAtuais.find((x) => x.etapa === "6m") || {};
-  link3mTranscricaoInput.value = linha3m.link_transcricao || "";
-  link3mGravacaoInput.value = linha3m.link_gravacao || "";
-  link6mTranscricaoInput.value = linha6m.link_transcricao || "";
-  link6mGravacaoInput.value = linha6m.link_gravacao || "";
-}
-
-// Salva um campo (transcrição ou gravação) de uma reunião. Cria a linha se ainda não existir.
-async function upsertLinkReuniao(leadId, etapa, campo, valor, linhaAtual) {
-  const valorFinal = valor || null;
-  if (linhaAtual && linhaAtual.id) {
-    const { data, error } = await sb
-      .from("reunioes_links")
-      .update({ [campo]: valorFinal })
-      .eq("id", linhaAtual.id)
-      .select()
-      .single();
-    if (error) {
-      alert("Erro ao salvar link: " + error.message);
-      return null;
-    }
-    return data;
   }
   const { data, error } = await sb
     .from("reunioes_links")
-    .insert([{ lead_id: leadId, etapa, [campo]: valorFinal }])
-    .select()
-    .single();
+    .select("*")
+    .eq("lead_id", linksLeadId);
   if (error) {
-    alert("Erro ao salvar link: " + error.message);
-    return null;
+    alert("Erro ao carregar reuniões: " + error.message);
+    return;
   }
-  return data;
+  linksReunioesAtuais = data || [];
+  renderTodosLinks();
 }
 
-[
-  [link3mTranscricaoInput, "3m", "link_transcricao"],
-  [link3mGravacaoInput, "3m", "link_gravacao"],
-  [link6mTranscricaoInput, "6m", "link_transcricao"],
-  [link6mGravacaoInput, "6m", "link_gravacao"],
-].forEach(([el, etapa, campo]) => {
-  el.addEventListener("change", async () => {
-    const leadId = leadIdInput.value;
-    if (!leadId) return;
-    const linhaAtual = linksReunioesAtuais.find((x) => x.etapa === etapa);
-    const linha = await upsertLinkReuniao(leadId, etapa, campo, el.value.trim(), linhaAtual);
-    if (linha) linksReunioesAtuais = linksReunioesAtuais.filter((x) => x.etapa !== etapa).concat(linha);
-  });
+document.addEventListener("click", async (e) => {
+  const addBtn = e.target.closest(".links-reuniao-add");
+  if (addBtn) {
+    if (!linksLeadId) return;
+    const etapa = addBtn.closest(".links-reuniao").dataset.etapa;
+    const numero = linksReunioesAtuais.filter((x) => x.etapa === etapa).length + 1;
+    const { data, error } = await sb
+      .from("reunioes_links")
+      .insert([{ lead_id: linksLeadId, etapa, numero, data: null }])
+      .select()
+      .single();
+    if (error) {
+      alert("Erro ao adicionar reunião: " + error.message);
+      return;
+    }
+    data.novo = true;
+    linksReunioesAtuais.push(data);
+    renderLinksEtapa(etapa);
+    return;
+  }
+
+  const remover = e.target.closest('.reuniao-caixa [data-rl="remover"]');
+  if (remover) {
+    const id = remover.closest("[data-rl-id]").dataset.rlId;
+    const linha = linksReunioesAtuais.find((x) => x.id === id);
+    if (!linha || !confirm("Remover esta reunião e os links dela?")) return;
+    const { error } = await sb.from("reunioes_links").delete().eq("id", id);
+    if (error) {
+      alert("Erro ao remover reunião: " + error.message);
+      return;
+    }
+    linksReunioesAtuais = linksReunioesAtuais.filter((x) => x.id !== id);
+    renderLinksEtapa(linha.etapa);
+  }
+});
+
+document.addEventListener("change", async (e) => {
+  const el = e.target.closest(".reuniao-caixa [data-rl]");
+  if (!el || el.dataset.rl === "remover") return;
+  const caixa = el.closest("[data-rl-id]");
+  const id = caixa.dataset.rlId;
+  const campo = el.dataset.rl;
+  let valor = el.value.trim();
+  if (campo === "numero") valor = valor ? Number(valor) : 1;
+  else valor = valor || null;
+  const { error } = await sb.from("reunioes_links").update({ [campo]: valor }).eq("id", id);
+  if (error) {
+    alert("Erro ao salvar reunião: " + error.message);
+    return;
+  }
+  const linha = linksReunioesAtuais.find((x) => x.id === id);
+  if (linha) {
+    linha[campo] = valor;
+    caixa.querySelector("summary").textContent = `Reunião nº ${linha.numero || 1} · ${linha.data ? formatDateBR(linha.data) : "sem data"}`;
+  }
 });
 
 /* ---------- Ações da tabela ---------- */

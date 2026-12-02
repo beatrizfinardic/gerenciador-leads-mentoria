@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261028" />
   <link rel="stylesheet" href="faturamento.css?v=2" />
-  <link rel="stylesheet" href="theme.css?v=49" />
+  <link rel="stylesheet" href="theme.css?v=50" />
   <link rel="icon" type="image/png" href="assets/conterato-logo.png" />
 </head>
 <body>
@@ -246,6 +246,11 @@
               <label for="informacoes-gerais">Observações da entrada</label>
               <textarea id="informacoes-gerais" rows="3" placeholder="O que foi combinado na entrada, dificuldades, insights..."></textarea>
             </div>
+            <div class="links-reuniao" data-etapa="onboarding">
+              <div class="links-reuniao-titulo">Reuniões de onboarding (transcrição e gravação)</div>
+              <div class="links-reuniao-lista"></div>
+              <button type="button" class="btn btn-secondary btn-small links-reuniao-add">+ Adicionar reunião de onboarding</button>
+            </div>
           </div>
 
           <div id="renovacao-details-section" hidden>
@@ -273,14 +278,6 @@
               <label for="reuniao-3m-obs">Observações da reunião de 3 meses</label>
               <textarea id="reuniao-3m-obs" rows="3"></textarea>
             </div>
-            <div class="field field-wide">
-              <label for="link-3m-transcricao">Link da transcrição (3 meses)</label>
-              <input type="text" id="link-3m-transcricao" placeholder="Cole o link" />
-            </div>
-            <div class="field field-wide">
-              <label for="link-3m-gravacao">Link da gravação (3 meses)</label>
-              <input type="text" id="link-3m-gravacao" placeholder="Cole o link" />
-            </div>
             <div class="subsection-title">Acompanhamento de Renovação</div>
             <div class="field">
               <label for="entrei-contato">Entrei em contato?</label>
@@ -305,6 +302,11 @@
                 <option value="true">Sim</option>
                 <option value="false">Não</option>
               </select>
+            </div>
+            <div class="links-reuniao" data-etapa="3m">
+              <div class="links-reuniao-titulo">Reuniões de 3 meses (transcrição e gravação)</div>
+              <div class="links-reuniao-lista"></div>
+              <button type="button" class="btn btn-secondary btn-small links-reuniao-add">+ Adicionar reunião de 3 meses</button>
             </div>
                       </div>
 
@@ -333,14 +335,6 @@
               <label for="reuniao-6m-obs">Observações da reunião de 6 meses</label>
               <textarea id="reuniao-6m-obs" rows="3"></textarea>
             </div>
-            <div class="field field-wide">
-              <label for="link-6m-transcricao">Link da transcrição (6 meses)</label>
-              <input type="text" id="link-6m-transcricao" placeholder="Cole o link" />
-            </div>
-            <div class="field field-wide">
-              <label for="link-6m-gravacao">Link da gravação (6 meses)</label>
-              <input type="text" id="link-6m-gravacao" placeholder="Cole o link" />
-            </div>
             <div class="field">
               <label for="renovou">Renovou?</label>
               <select id="renovou">
@@ -358,6 +352,11 @@
             </div>
             <div class="field">
               <label><input type="checkbox" id="upgrade-emeritos" /> Fez upgrade para Eméritos</label>
+            </div>
+            <div class="links-reuniao" data-etapa="6m">
+              <div class="links-reuniao-titulo">Reuniões de 6 meses (transcrição e gravação)</div>
+              <div class="links-reuniao-lista"></div>
+              <button type="button" class="btn btn-secondary btn-small links-reuniao-add">+ Adicionar reunião de 6 meses</button>
             </div>
           </div>
 
@@ -879,8 +878,6 @@
                 <th>Mensagem de onboarding</th>
                 <th>Status</th>
                 <th>Reunião de onboarding</th>
-                <th>Link da transcrição</th>
-                <th>Link da gravação</th>
               </tr>
             </thead>
             <tbody id="onboarding-tbody"></tbody>
@@ -1296,7 +1293,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="home.js?v=5"></script>
-  <script src="script.js?v=20261202b"></script>
+  <script src="script.js?v=20261202c"></script>
   <script src="eventos.js?v=7"></script>
   <script src="onboarding.js?v=3"></script>
 </body>

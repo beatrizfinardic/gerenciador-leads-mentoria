@@ -1623,3 +1623,51 @@ textarea::placeholder {
     grid-template-columns: 1fr;
   }
 }
+
+/* Caixinhas de reunião com links (3 meses, 6 meses, onboarding) */
+.links-reuniao {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px dashed #ea580c;
+  border-radius: 10px;
+  background: #fff7ed;
+}
+.links-reuniao-titulo {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9a3412;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+.reuniao-caixa {
+  background: #fff;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.reuniao-caixa summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #7c2d12;
+}
+.reuniao-caixa-campos {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.reuniao-caixa-campos label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: #57534e;
+}
+.reuniao-caixa-campos input {
+  width: 100%;
+  min-width: 0;
+}
+.reuniao-caixa-campos button {
+  justify-self: start;
+}

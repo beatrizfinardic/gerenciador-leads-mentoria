@@ -24,3 +24,6 @@ create policy "equipe reunioes_links" on public.reunioes_links
 
 revoke all on public.reunioes_links from anon;
 grant select, insert, update, delete on public.reunioes_links to authenticated;
+
+-- Número da reunião (1ª, 2ª... de 3 meses, 6 meses ou onboarding)
+alter table public.reunioes_links add column if not exists numero int not null default 1;
