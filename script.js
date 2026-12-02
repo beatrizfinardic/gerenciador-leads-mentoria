@@ -1643,6 +1643,7 @@ function renderAlertas(leads) {
   );
 
   alertasContagem = { m3: reunioes3m.length, m6: reunioes6m.length, m12: reunioes12m.length };
+  renderCronograma(leads);
   document.getElementById("alert-3m-empty").hidden = reunioes3m.length !== 0;
   document.getElementById("alert-3m-tbody").innerHTML = reunioes3m
     .map((a) => `
@@ -2456,6 +2457,117 @@ document.addEventListener("change", async (e) => {
   }
 });
 
+/* ---------- Cronograma de reuniões (visão mensal) ---------- */
+
+const CRONO_MESES = 12;
+const CRONO_TIPOS = { "3m": "3m", "6m": "6m", "12m": "12m", onb: "onboarding" };
+
+function cronogramaEventos(leads, inicioMes, fimJanela) {
+  const eventos = [];
+  leads
+    .filter((l) => l.status === "convertido" && !(l.renovou === false && l.upgrade_emeritos !== true) && l.created_at)
+    .forEach((l) => {
+      const entrada = parseTimestamp(l.created_at);
+      const base = new Date(entrada.getFullYear(), entrada.getMonth(), entrada.getDate());
+      const add = (data, tipo) => {
+        if (data < fimJanela) eventos.push({ lead: l, data, tipo });
+      };
+      if (l.tipo_mentoria === "Mentoria Eméritos") {
+        if (l.renovou === false) return;
+        let k = 1;
+        let d = addMonthsToDate(base, 12 * k);
+        while (d < inicioMes) {
+          k++;
+          d = addMonthsToDate(base, 12 * k);
+        }
+        add(d, "12m");
+      } else {
+        if (l.reuniao_3m_feita !== true && entrada >= new Date(ALERTA_3M_ENTRADA_A_PARTIR_DE + "T00:00:00")) {
+          add(l.reuniao_3m_data ? new Date(l.reuniao_3m_data + "T00:00:00") : addMonthsToDate(base, 3), "3m");
+        }
+        if (l.renovou !== true && l.renovou !== false && l.reuniao_6m_feita !== true) {
+          add(l.reuniao_6m_data ? new Date(l.reuniao_6m_data + "T00:00:00") : addMonthsToDate(base, 6), "6m");
+        }
+      }
+      if (l.onboarding_reuniao_feita !== true && l.onboarding_reuniao_data) {
+        add(new Date(l.onboarding_reuniao_data + "T00:00:00"), "onb");
+      }
+    });
+  return eventos;
+}
+
+function renderCronograma(leads) {
+  const el = document.getElementById("cronograma-tabela");
+  if (!el) return;
+  const hoje = new Date(todayISO() + "T00:00:00");
+  const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+  const fimJanela = addMonthsToDate(inicioMes, CRONO_MESES);
+  const colunas = [];
+  for (let i = 0; i < CRONO_MESES; i++) colunas.push(addMonthsToDate(inicioMes, i));
+
+  const eventos = cronogramaEventos(leads, inicioMes, fimJanela).sort((a, b) => a.data - b.data);
+  const atrasadas = eventos.filter((e) => e.data < inicioMes);
+  const noMes = (col, e) => e.data.getFullYear() === col.getFullYear() && e.data.getMonth() === col.getMonth();
+
+  const pillHtml = (e) => {
+    const dia = String(e.data.getDate()).padStart(2, "0");
+    const mes = String(e.data.getMonth() + 1).padStart(2, "0");
+    return `<span class="crono-pill crono-${CRONO_TIPOS[e.tipo]}" title="${escapeHtml(e.lead.nome)} · ${e.tipo} · ${dia}/${mes}">${dia}/${mes} ${e.tipo}</span>`;
+  };
+
+  const nomesOrdenados = [...new Map(eventos.map((e) => [e.lead.id, e.lead])).values()].sort((a, b) =>
+    (a.nome || "").localeCompare(b.nome || "", "pt-BR")
+  );
+
+  const totaisMes = colunas.map((col) => eventos.filter((e) => e.data >= col && noMes(col, e)).length);
+  const maxMes = Math.max(0, ...totaisMes);
+
+  const cabecalho = colunas
+    .map((col) => `<th>${col.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" })}</th>`)
+    .join("");
+
+  const linhaTotais = colunas
+    .map((col, i) => {
+      const renov = eventos.filter((e) => noMes(col, e) && e.tipo !== "3m").length;
+      const destaque = totaisMes[i] > 0 && totaisMes[i] === maxMes ? " crono-mes-top" : "";
+      return `<td class="crono-total${destaque}"><strong>${totaisMes[i]}</strong><small>${renov} renov.</small></td>`;
+    })
+    .join("");
+
+  const linhas = nomesOrdenados
+    .map((l) => {
+      const dosLead = eventos.filter((e) => e.lead.id === l.id);
+      const atras = dosLead.filter((e) => e.data < inicioMes);
+      const celulas = colunas
+        .map((col) => `<td>${dosLead.filter((e) => noMes(col, e)).map(pillHtml).join("")}</td>`)
+        .join("");
+      return `<tr class="clickable-row" data-id="${l.id}">
+        <td class="crono-nome">${escapeHtml(l.nome)}</td>
+        <td>${atras.length ? atras.map(pillHtml).join("") : ""}</td>
+        ${celulas}
+      </tr>`;
+    })
+    .join("");
+
+  el.innerHTML = nomesOrdenados.length
+    ? `<table class="crono-table">
+        <thead><tr><th class="crono-nome">Mentorado</th><th>Atrasadas (${atrasadas.length})</th>${cabecalho}</tr></thead>
+        <tbody>
+          <tr class="crono-linha-total"><td class="crono-nome"><strong>Total por mês</strong></td><td></td>${linhaTotais}</tr>
+          ${linhas}
+        </tbody>
+      </table>`
+    : `<p class="empty-state">Nenhuma reunião prevista nos próximos meses.</p>`;
+}
+
+document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
+  const row = e.target.closest("tr[data-id]");
+  if (!row) return;
+  loadLeadIntoForm(leadsCache.find((l) => l.id === row.dataset.id));
+  document.querySelector('.nav-tab[data-section="leads"]').click();
+  window.scrollTo(0, 0);
+});
+
 /* ---------- Ações da tabela ---------- */
 
 function loadLeadIntoForm(lead) {
@@ -2812,7 +2924,7 @@ document.getElementById("alertas-tabs").addEventListener("click", (e) => {
   const btn = e.target.closest(".status-tab");
   if (!btn) return;
   document.querySelectorAll("#alertas-tabs .status-tab").forEach((el) => el.classList.toggle("active", el === btn));
-  ["3m", "6m", "dash"].forEach((k) => {
+  ["3m", "6m", "dash", "cronograma"].forEach((k) => {
     document.getElementById(`alertas-${k}`).hidden = btn.dataset.alerta !== k;
   });
 });
