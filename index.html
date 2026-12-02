@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261028" />
   <link rel="stylesheet" href="faturamento.css?v=2" />
-  <link rel="stylesheet" href="theme.css?v=52" />
+  <link rel="stylesheet" href="theme.css?v=53" />
   <link rel="icon" type="image/png" href="assets/conterato-logo.png" />
 </head>
 <body>
@@ -948,9 +948,20 @@
           </div>
         </div>
         <div id="alertas-cronograma" hidden>
-          <h3 class="subsection-title">Cronograma de reuniões (próximos 12 meses)</h3>
-          <p class="reunioes-links-ajuda">Cada linha é um mentorado e cada pílula é uma reunião prevista no mês: <strong>onboarding</strong> (verde), <strong>3m</strong> (azul), <strong>6m</strong> (laranja) ou <strong>12m</strong> (roxo, Eméritos). Clique no nome para abrir o cadastro.</p>
-          <div class="table-wrapper"><div id="cronograma-tabela"></div></div>
+          <h3 class="subsection-title">Cronograma de reuniões</h3>
+          <div class="status-tabs" id="cronograma-modos">
+            <button type="button" class="status-tab" data-crono="diario">Diário (14 dias)</button>
+            <button type="button" class="status-tab" data-crono="semanal">Semanal (12 semanas)</button>
+            <button type="button" class="status-tab active" data-crono="mensal">Mensal (12 meses)</button>
+          </div>
+          <div class="crono-legenda">
+            <span class="crono-pill crono-onboarding">onboarding</span>
+            <span class="crono-pill crono-3m">3m</span>
+            <span class="crono-pill crono-6m">6m (renovação)</span>
+            <span class="crono-pill crono-12m">12m (Eméritos)</span>
+          </div>
+          <div id="cronograma-resumo"></div>
+          <div id="cronograma-tabela"></div>
         </div>
         <div id="alertas-dash" hidden>
   <h3 class="subsection-title">Dashboard de renovações</h3>
@@ -1316,7 +1327,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="home.js?v=5"></script>
-  <script src="script.js?v=20261202f"></script>
+  <script src="script.js?v=20261202h"></script>
   <script src="eventos.js?v=7"></script>
   <script src="onboarding.js?v=3"></script>
 </body>

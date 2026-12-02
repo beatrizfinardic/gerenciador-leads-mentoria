@@ -1734,3 +1734,94 @@ textarea::placeholder {
 
 .crono-onb { background: #16a34a; }
 .crono-onboarding { background: #16a34a; }
+
+/* Cronograma v2: cartões de resumo + lista por período */
+.crono-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 12px;
+}
+.crono-resumo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.crono-card {
+  border: 1px solid #fed7aa;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #fff;
+  text-align: center;
+}
+.crono-card.vazio {
+  background: #f5f5f4;
+  border-color: #e7e5e4;
+  color: #a8a29e;
+}
+.crono-card.top {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+.crono-card.atrasado {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #991b1b;
+}
+.crono-card-data {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.crono-card-total {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.crono-card-sub {
+  font-size: 11px;
+  color: #78716c;
+}
+.crono-grupo {
+  border: 1px solid #f3e8e0;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.crono-grupo.atrasado {
+  border-color: #fca5a5;
+}
+.crono-grupo-titulo {
+  background: #fff7ed;
+  color: #9a3412;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.crono-grupo.atrasado .crono-grupo-titulo {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.crono-evento {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid #f5f5f4;
+  cursor: pointer;
+}
+.crono-evento:hover {
+  background: #fafaf9;
+}
+.crono-data {
+  font-size: 12px;
+  color: #78716c;
+  min-width: 48px;
+}
+.crono-evento-nome {
+  flex: 1;
+  font-weight: 600;
+  font-size: 14px;
+}

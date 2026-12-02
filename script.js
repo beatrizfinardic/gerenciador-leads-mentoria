@@ -2496,72 +2496,106 @@ function cronogramaEventos(leads, inicioMes, fimJanela) {
   return eventos;
 }
 
-function renderCronograma(leads) {
-  const el = document.getElementById("cronograma-tabela");
-  if (!el) return;
-  const hoje = new Date(todayISO() + "T00:00:00");
-  const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-  const fimJanela = addMonthsToDate(inicioMes, CRONO_MESES);
-  const colunas = [];
-  for (let i = 0; i < CRONO_MESES; i++) colunas.push(addMonthsToDate(inicioMes, i));
+let cronoModo = "mensal";
 
-  const eventos = cronogramaEventos(leads, inicioMes, fimJanela).sort((a, b) => a.data - b.data);
-  const atrasadas = eventos.filter((e) => e.data < inicioMes);
-  const noMes = (col, e) => e.data.getFullYear() === col.getFullYear() && e.data.getMonth() === col.getMonth();
-
-  const pillHtml = (e) => {
-    const dia = String(e.data.getDate()).padStart(2, "0");
-    const mes = String(e.data.getMonth() + 1).padStart(2, "0");
-    return `<span class="crono-pill crono-${CRONO_TIPOS[e.tipo]}" title="${escapeHtml(e.lead.nome)} · ${e.tipo} · ${dia}/${mes}">${dia}/${mes} ${e.tipo}</span>`;
-  };
-
-  const nomesOrdenados = [...new Map(eventos.map((e) => [e.lead.id, e.lead])).values()].sort((a, b) =>
-    (a.nome || "").localeCompare(b.nome || "", "pt-BR")
-  );
-
-  const totaisMes = colunas.map((col) => eventos.filter((e) => e.data >= col && noMes(col, e)).length);
-  const maxMes = Math.max(0, ...totaisMes);
-
-  const cabecalho = colunas
-    .map((col) => `<th>${col.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" })}</th>`)
-    .join("");
-
-  const linhaTotais = colunas
-    .map((col, i) => {
-      const renov = eventos.filter((e) => noMes(col, e) && e.tipo !== "3m").length;
-      const destaque = totaisMes[i] > 0 && totaisMes[i] === maxMes ? " crono-mes-top" : "";
-      return `<td class="crono-total${destaque}"><strong>${totaisMes[i]}</strong><small>${renov} renov.</small></td>`;
-    })
-    .join("");
-
-  const linhas = nomesOrdenados
-    .map((l) => {
-      const dosLead = eventos.filter((e) => e.lead.id === l.id);
-      const atras = dosLead.filter((e) => e.data < inicioMes);
-      const celulas = colunas
-        .map((col) => `<td>${dosLead.filter((e) => noMes(col, e)).map(pillHtml).join("")}</td>`)
-        .join("");
-      return `<tr class="clickable-row" data-id="${l.id}">
-        <td class="crono-nome">${escapeHtml(l.nome)}</td>
-        <td>${atras.length ? atras.map(pillHtml).join("") : ""}</td>
-        ${celulas}
-      </tr>`;
-    })
-    .join("");
-
-  el.innerHTML = nomesOrdenados.length
-    ? `<table class="crono-table">
-        <thead><tr><th class="crono-nome">Mentorado</th><th>Atrasadas (${atrasadas.length})</th>${cabecalho}</tr></thead>
-        <tbody>
-          <tr class="crono-linha-total"><td class="crono-nome"><strong>Total por mês</strong></td><td></td>${linhaTotais}</tr>
-          ${linhas}
-        </tbody>
-      </table>`
-    : `<p class="empty-state">Nenhuma reunião prevista nos próximos meses.</p>`;
+function cronoFmtDia(d) {
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
+function cronogramaColunas() {
+  const hoje = new Date(todayISO() + "T00:00:00");
+  const colunas = [];
+  if (cronoModo === "mensal") {
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    for (let i = 0; i < 12; i++) {
+      const ini = addMonthsToDate(inicio, i);
+      const fim = addMonthsToDate(inicio, i + 1);
+      colunas.push({ inicio: ini, fim, label: ini.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }) });
+    }
+  } else if (cronoModo === "semanal") {
+    const seg = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - ((hoje.getDay() + 6) % 7));
+    for (let i = 0; i < 12; i++) {
+      const ini = new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + 7 * i);
+      const fim = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 7);
+      const ultimo = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 6);
+      colunas.push({ inicio: ini, fim, label: `${cronoFmtDia(ini)} a ${cronoFmtDia(ultimo)}` });
+    }
+  } else {
+    for (let i = 0; i < 14; i++) {
+      const ini = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+      const fim = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 1);
+      colunas.push({
+        inicio: ini,
+        fim,
+        label: ini.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }),
+      });
+    }
+  }
+  return colunas;
+}
+
+function cronoPlural(n) {
+  return n === 1 ? "1 reunião" : `${n} reuniões`;
+}
+
+function renderCronograma(leads) {
+  const resumoEl = document.getElementById("cronograma-resumo");
+  const el = document.getElementById("cronograma-tabela");
+  if (!el || !resumoEl) return;
+  const colunas = cronogramaColunas();
+  const inicioJanela = colunas[0].inicio;
+  const fimJanela = colunas[colunas.length - 1].fim;
+  const eventos = cronogramaEventos(leads, inicioJanela, fimJanela).sort((a, b) => a.data - b.data);
+  const atrasadas = eventos.filter((e) => e.data < inicioJanela);
+  const noCol = (col, e) => e.data >= col.inicio && e.data < col.fim;
+
+  const porPeriodo = colunas.map((col) => ({ col, evs: eventos.filter((e) => noCol(col, e)) }));
+  const max = Math.max(0, ...porPeriodo.map((p) => p.evs.length));
+
+  // Faixa de resumo: um cartão por período
+  const cartoes = [];
+  if (atrasadas.length) {
+    cartoes.push(`<div class="crono-card atrasado"><div class="crono-card-data">Atrasadas</div><div class="crono-card-total">${atrasadas.length}</div><div class="crono-card-sub">a resolver</div></div>`);
+  }
+  porPeriodo.forEach(({ col, evs }) => {
+    const renov = evs.filter((e) => e.tipo === "6m" || e.tipo === "12m").length;
+    const cls = evs.length === 0 ? "vazio" : evs.length === max ? "top" : "";
+    cartoes.push(`<div class="crono-card ${cls}"><div class="crono-card-data">${escapeHtml(col.label)}</div><div class="crono-card-total">${evs.length}</div><div class="crono-card-sub">${renov} renov.</div></div>`);
+  });
+  resumoEl.innerHTML = `<div class="crono-resumo-grid">${cartoes.join("")}</div>`;
+
+  // Lista detalhada: só períodos com reunião
+  const linhaEvento = (e) => {
+    const nomeTipo = e.tipo === "onb" ? "onboarding" : e.tipo;
+    return `<div class="crono-evento" data-id="${e.lead.id}">
+      <span class="crono-data">${cronoFmtDia(e.data)}</span>
+      <span class="crono-evento-nome">${escapeHtml(e.lead.nome)}</span>
+      <span class="crono-pill crono-${CRONO_TIPOS[e.tipo]}">${nomeTipo}</span>
+    </div>`;
+  };
+
+  let html = "";
+  if (atrasadas.length) {
+    html += `<div class="crono-grupo atrasado"><div class="crono-grupo-titulo">Atrasadas</div>${atrasadas.map(linhaEvento).join("")}</div>`;
+  }
+  porPeriodo
+    .filter((p) => p.evs.length)
+    .forEach((p) => {
+      html += `<div class="crono-grupo"><div class="crono-grupo-titulo">${escapeHtml(p.col.label)} · ${cronoPlural(p.evs.length)}</div>${p.evs.map(linhaEvento).join("")}</div>`;
+    });
+  el.innerHTML = html || `<p class="empty-state">Nenhuma reunião prevista neste período.</p>`;
+}
+
+document.getElementById("cronograma-modos").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-crono]");
+  if (!btn) return;
+  cronoModo = btn.dataset.crono;
+  document.querySelectorAll("#cronograma-modos [data-crono]").forEach((b) => b.classList.toggle("active", b === btn));
+  renderCronograma(leadsCache);
+});
+
 document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
-  const row = e.target.closest("tr[data-id]");
+  const row = e.target.closest("[data-id]");
   if (!row) return;
   loadLeadIntoForm(leadsCache.find((l) => l.id === row.dataset.id));
   document.querySelector('.nav-tab[data-section="leads"]').click();
