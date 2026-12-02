@@ -2712,6 +2712,7 @@ function renderCronoCalendario(leads, el) {
   // Contagem por dia e tipo; a barra de cada dia é proporcional ao maior número do mês
   const contagem = {};
   cronoCalEventos.forEach((e) => {
+    if (!e.agendada) return;
     const chave = `${isoFromDate(e.data)}|${e.tipo}|${e.agendada ? 1 : 0}`;
     contagem[chave] = (contagem[chave] || 0) + 1;
   });
@@ -2743,12 +2744,27 @@ function renderCronoCalendario(leads, el) {
   const nomeMes = mes.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const cabecalho = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((d) => `<div class="cal-cab">${d}</div>`).join("");
 
+  // Previstas do mês: sem data marcada, então ficam num resumo (não nos dias)
+  const previstasMes = cronoCalEventos.filter((e) => !e.agendada);
+  const chipsPrevistas = ["onb", "3m", "6m", "12m"]
+    .map((t) => ({ t, n: previstasMes.filter((e) => e.tipo === t).length }))
+    .filter((x) => x.n)
+    .map(
+      ({ t, n }) =>
+        `<button type="button" class="crono-chip-prev crono-${CRONO_TIPOS[t]} previsto" data-prev="${t}">${t === "onb" ? "onboarding" : t}: ${n} prevista${n > 1 ? "s" : ""}</button>`
+    )
+    .join("");
+  const resumoPrevistas = previstasMes.length
+    ? `<div class="crono-previstas-mes"><span class="crono-controle-rotulo">Previstas no mês (sem data marcada)</span>${chipsPrevistas}</div>`
+    : "";
+
   el.innerHTML = `<div class="cal-nav">
       <button type="button" class="status-tab" data-cal="ant">‹ Mês anterior</button>
       <strong class="cal-titulo">${nomeMes}</strong>
       <button type="button" class="status-tab" data-cal="hoje">Hoje</button>
       <button type="button" class="status-tab" data-cal="prox">Próximo mês ›</button>
     </div>
+    ${resumoPrevistas}
     <div class="cal-grid">${cabecalho}${celulas.join("")}</div>
     <div id="crono-detalhe"></div>`;
 }
@@ -2764,19 +2780,26 @@ document.getElementById("cronograma-tabela").addEventListener("click", (e) => {
     renderCronograma(leadsCache);
     return;
   }
+  const prev = e.target.closest("[data-prev]");
+  if (prev) {
+    const tipoPrev = prev.dataset.prev;
+    const listaPrev = cronoCalEventos.filter((ev) => !ev.agendada && ev.tipo === tipoPrev);
+    cronoMostrarDetalhe(`Previstas · ${tipoPrev === "onb" ? "onboarding" : tipoPrev}`, listaPrev);
+    return;
+  }
   const chip = e.target.closest(".cal-linha");
   if (!chip) {
     const diaEl = e.target.closest(".cal-dia");
     if (!diaEl) return;
     const isoDia = diaEl.dataset.dia;
-    const listaDia = cronoCalEventos.filter((ev) => isoFromDate(ev.data) === isoDia);
+    const listaDia = cronoCalEventos.filter((ev) => ev.agendada && isoFromDate(ev.data) === isoDia);
     const [anoD, mesD, diaD] = isoDia.split("-");
     cronoMostrarDetalhe(`${diaD}/${mesD}/${anoD}`, listaDia);
     return;
   }
   const dia = chip.dataset.dia;
   const tipo = chip.dataset.tipo;
-  const lista = cronoCalEventos.filter((ev) => isoFromDate(ev.data) === dia && ev.tipo === tipo);
+  const lista = cronoCalEventos.filter((ev) => ev.agendada && isoFromDate(ev.data) === dia && ev.tipo === tipo);
   const [ano, mesNum, diaNum] = dia.split("-");
   const nomeTipo = tipo === "onb" ? "onboarding" : tipo;
   document.getElementById("crono-detalhe").innerHTML = `<div class="crono-detalhe-card">

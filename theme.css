@@ -2250,3 +2250,21 @@ textarea::placeholder {
 .crono-gantt .crono-trilho.mostrar-num .crono-num {
   visibility: visible;
 }
+
+/* Resumo de previstas do mês (sem data) */
+.crono-previstas-mes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.crono-chip-prev {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1c1917;
+  cursor: pointer;
+}
