@@ -3305,6 +3305,7 @@ function baixarAgendamentosCSV() {
   const inicio = document.getElementById("export-data-inicio").value;
   const fim = document.getElementById("export-data-fim").value;
   const categoria = document.getElementById("export-status").value;
+  const origem = document.getElementById("export-origem").value;
 
   if (inicio && fim && inicio > fim) {
     alert("A data inicial é depois da data final.");
@@ -3318,6 +3319,8 @@ function baixarAgendamentosCSV() {
       if (inicio && dataCadastro < inicio) return false;
       if (fim && dataCadastro > fim) return false;
       if (categoria && l.status !== categoria) return false;
+      if (origem === "Fluxo" && !(l.origem || "").startsWith("Fluxo")) return false;
+      if (origem && origem !== "Fluxo" && l.origem !== origem) return false;
       return true;
     })
     .sort((a, b) => parseTimestamp(a.created_at) - parseTimestamp(b.created_at));
@@ -3341,7 +3344,7 @@ function baixarAgendamentosCSV() {
   const blob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  const sufixo = [inicio || "inicio", fim || "hoje", categoria || "todas"].join("_");
+  const sufixo = [inicio || "inicio", fim || "hoje", categoria || "todas", origem || "todas_origens"].join("_");
   a.href = url;
   a.download = `agendamentos_${sufixo}.csv`;
   document.body.appendChild(a);
