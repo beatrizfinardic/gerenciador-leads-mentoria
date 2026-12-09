@@ -1,0 +1,2 @@
+# Regras de acesso com e-mails da equipe (já aplicadas no Supabase; manter só local)
+supabase/auth_rls.sql

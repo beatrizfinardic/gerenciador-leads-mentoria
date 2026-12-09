@@ -113,7 +113,7 @@ async function importarPlanilhaCsv(arquivo) {
     .map((l) => {
       const dados = {};
       chaves.forEach((k, i) => {
-        if (k === "CPF" || k === "RG") return;
+        if (["CPF", "RG", "Endereço"].includes(k)) return;
         const v = (l[i] ?? "").trim();
         if (v) dados[k] = v;
       });
