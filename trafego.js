@@ -775,30 +775,49 @@ document.getElementById("trf-baixar-midia-btn").addEventListener("click", () =>
 /* ----- painel visual: funil geral e ranking por criativo ----- */
 function trfRenderDashboard(d) {
   const t = d.total;
+  const pct = (a, b) => (b ? `${((a / b) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "–");
+
+  // Etapas do funil com a taxa de passagem entre elas
+  const etapas = [
+    { nome: "Leads", valor: t.leads, taxa: null },
+    { nome: "Agendamentos", valor: t.agendamentos, taxa: pct(t.agendamentos, t.leads) },
+    { nome: "Compareceram", valor: t.compareceu, taxa: pct(t.compareceu, t.agendamentos) },
+    { nome: "Vendas", valor: t.vendas, taxa: pct(t.vendas, t.compareceu) },
+  ];
+  document.getElementById("trf-funil-etapas").innerHTML = etapas
+    .map(
+      (e, i) => `
+        ${i > 0 ? `<div class="trf-seta"><span>${e.taxa}</span><small>passam para a etapa</small></div>` : ""}
+        <div class="trf-etapa trf-etapa-${i}">
+          <span class="label">${e.nome}</span>
+          <span class="valor">${trfInteiro(e.valor)}</span>
+        </div>`
+    )
+    .join("") +
+    `<div class="trf-seta trf-seta-total"><span>${pct(t.vendas, t.leads)}</span><small>de lead a venda</small></div>`;
+
   if (typeof Chart !== "undefined") {
     if (trfChartFunilGeral) trfChartFunilGeral.destroy();
-    const etapas = [
-      ["Leads", t.leads],
-      ["Agendamentos", t.agendamentos],
-      ["Compareceram", t.compareceu],
-      ["Vendas", t.vendas],
-    ];
-    trfChartFunilGeral = new Chart(document.getElementById("trf-chart-funil-geral"), {
+    const porCriativo = d.linhas
+      .filter((r) => r.anuncio || r.chave === TRF_SEM_CRIATIVO)
+      .sort((a, b) => (b.leads || 0) - (a.leads || 0));
+    trfChartFunilGeral = new Chart(document.getElementById("trf-chart-funil-criativo"), {
       type: "bar",
       data: {
-        labels: etapas.map((e) => e[0]),
+        labels: porCriativo.map((r) => r.nome),
         datasets: [
-          {
-            data: etapas.map((e) => e[1]),
-            backgroundColor: ["#bfdbfe", "#60a5fa", "#2563eb", "#166534"],
-            borderRadius: 6,
-          },
+          { label: "Leads", data: porCriativo.map((r) => r.leads || 0), backgroundColor: "#bfdbfe", borderRadius: 4 },
+          { label: "Agendamentos", data: porCriativo.map((r) => r.agendamentos || 0), backgroundColor: "#60a5fa", borderRadius: 4 },
+          { label: "Compareceram", data: porCriativo.map((r) => r.compareceu || 0), backgroundColor: "#2563eb", borderRadius: 4 },
+          { label: "Vendas", data: porCriativo.map((r) => r.vendas || 0), backgroundColor: "#166534", borderRadius: 4 },
         ],
       },
       options: {
-        indexAxis: "y",
-        plugins: { legend: { display: false } },
-        scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#e5e7eb" } } },
+        plugins: { legend: { position: "bottom" } },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#e5e7eb" } },
+          x: { ticks: { autoSkip: false, maxRotation: 30, minRotation: 0 } },
+        },
       },
     });
   }
