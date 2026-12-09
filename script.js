@@ -501,7 +501,17 @@ function renderStatusOptions(preferredStatus) {
 
 origemInput.addEventListener("change", () => {
   renderStatusOptions(statusInput.value);
+  atualizaCriativoField();
 });
+
+// Campo "Criativo" só aparece quando a origem é Formulário
+const criativoField = document.getElementById("criativo-field");
+const criativoInput = document.getElementById("criativo");
+function atualizaCriativoField() {
+  const ehFormulario = origemInput.value === "Formulário";
+  criativoField.hidden = !ehFormulario;
+  if (!ehFormulario) criativoInput.value = "";
+}
 
 formValorFechadoInput.addEventListener("input", () => {
   valorFechadoInput.value = formValorFechadoInput.value;
@@ -771,6 +781,7 @@ cancellationConfirmBtn.addEventListener("click", async () => {
 
 function resetForm() {
   form.reset();
+  atualizaCriativoField();
   carregarLinksReunioes(null);
   leadIdInput.value = "";
   cadastroDataInput.value = todayISO();
@@ -2220,6 +2231,7 @@ form.addEventListener("submit", async (e) => {
     whatsapp,
     profissao: profissaoInput.value,
     origem: origemInput.value,
+    criativo: origemInput.value === "Formulário" ? criativoInput.value.trim() || null : null,
     abordado_por: abordadoPorInput.value,
     status: statusInput.value,
     dificuldade: dificuldadeInput.value.trim(),
@@ -2916,6 +2928,8 @@ function loadLeadIntoForm(lead) {
   whatsappInput.value = lead.whatsapp || "";
   profissaoInput.value = lead.profissao;
   origemInput.value = lead.origem;
+  criativoInput.value = lead.criativo || "";
+  atualizaCriativoField();
   abordadoPorInput.value = lead.abordado_por;
   renderStatusOptions(lead.status);
   cadastroDataInput.value = lead.created_at ? toDatetimeLocalValue(lead.created_at).slice(0, 10) : todayISO();
@@ -3286,6 +3300,7 @@ const EXPORT_COLUNAS = [
   ["profissao", "Profissão"],
   ["status", "Status"],
   ["origem", "Origem"],
+  ["criativo", "Criativo"],
   ["fluxo", "Fluxo"],
   ["abordado_por", "Agendado por"],
   ["tipo_mentoria", "Tipo de mentoria"],
