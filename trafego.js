@@ -206,11 +206,33 @@ function trfCarregarSalvos() {
   } catch (e) { console.warn("Tráfego: planilha salva inválida", e); }
 }
 
-function trfSalvar(chave, nome, texto) {
+async function trfSalvar(chave, nome, texto) {
   try {
     localStorage.setItem(chave, JSON.stringify({ nome, texto }));
   } catch (e) {
     console.warn("Tráfego: não foi possível salvar o arquivo no navegador", e);
+  }
+  const { error } = await sb
+    .from("trafego_arquivos")
+    .upsert({ id: chave, nome, texto, updated_at: new Date().toISOString() });
+  if (error) alert("Arquivo carregado, mas não consegui salvar no sistema: " + error.message);
+}
+
+// Carrega os arquivos salvos no banco, para o painel aparecer para toda a equipe
+async function trfCarregarDoBanco() {
+  try {
+    const { data, error } = await sb.from("trafego_arquivos").select("id, nome, texto");
+    if (error) throw error;
+    trfMeta = null;
+    trfForm = null;
+    (data || []).forEach((r) => {
+      if (r.id === TRF_STORAGE_META) trfMeta = trfLerMeta(r.texto, r.nome);
+      if (r.id === TRF_STORAGE_FORM) trfForm = trfLerForm(r.texto, r.nome);
+    });
+    if (trfMeta && trfMeta.inicio && !trfDataInicial.value) trfDataInicial.value = trfMeta.inicio;
+    if (trfMeta && trfMeta.fim && !trfDataFinal.value) trfDataFinal.value = trfMeta.fim;
+  } catch (e) {
+    console.warn("Tráfego: não consegui carregar os arquivos do sistema", e);
   }
 }
 
@@ -227,7 +249,7 @@ trfMetaFile.addEventListener("change", async () => {
   try {
     const texto = await arquivo.text();
     trfMeta = trfLerMeta(texto, arquivo.name);
-    trfSalvar(TRF_STORAGE_META, arquivo.name, texto);
+    await trfSalvar(TRF_STORAGE_META, arquivo.name, texto);
     if (trfMeta.inicio) trfDataInicial.value = trfMeta.inicio;
     if (trfMeta.fim) trfDataFinal.value = trfMeta.fim;
     trfRender();
@@ -243,7 +265,7 @@ trfFormFile.addEventListener("change", async () => {
   try {
     const texto = await arquivo.text();
     trfForm = trfLerForm(texto, arquivo.name);
-    trfSalvar(TRF_STORAGE_FORM, arquivo.name, texto);
+    await trfSalvar(TRF_STORAGE_FORM, arquivo.name, texto);
     trfRender();
   } catch (e) {
     alert("Não consegui ler a planilha do formulário: " + e.message);
@@ -251,10 +273,12 @@ trfFormFile.addEventListener("change", async () => {
   trfFormFile.value = "";
 });
 
-document.getElementById("trf-limpar-btn").addEventListener("click", () => {
-  if (!confirm("Remover os arquivos de tráfego salvos neste navegador?")) return;
+document.getElementById("trf-limpar-btn").addEventListener("click", async () => {
+  if (!confirm("Remover os arquivos de tráfego salvos no sistema? Eles deixam de aparecer para toda a equipe.")) return;
   localStorage.removeItem(TRF_STORAGE_META);
   localStorage.removeItem(TRF_STORAGE_FORM);
+  const { error } = await sb.from("trafego_arquivos").delete().in("id", [TRF_STORAGE_META, TRF_STORAGE_FORM]);
+  if (error) alert("Não consegui remover no sistema: " + error.message);
   trfMeta = null;
   trfForm = null;
   trfRender();
@@ -716,7 +740,10 @@ document.getElementById("criativo").addEventListener("focus", trfAtualizarSugest
   trfAtualizarInfos();
 })();
 
-document.querySelector('.nav-tab[data-section="trafego"]').addEventListener("click", () => trfRender());
+document.querySelector('.nav-tab[data-section="trafego"]').addEventListener("click", async () => {
+  await trfCarregarDoBanco();
+  trfRender();
+});
 
 /* ----- baixar as tabelas exatamente como aparecem na tela (CSV para Excel) ----- */
 function trfBaixarTabela(idTabela, nomeArquivo) {
