@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261028" />
   <link rel="stylesheet" href="faturamento.css?v=2" />
-  <link rel="stylesheet" href="trafego.css?v=1" />
+  <link rel="stylesheet" href="trafego.css?v=2" />
   <link rel="stylesheet" href="theme.css?v=71" />
   <link rel="icon" type="image/png" href="assets/conterato-logo.png" />
 </head>
@@ -1190,7 +1190,7 @@
           </div>
         </div>
 
-        <div class="filters">
+        <div class="trf-filtros">
           <div class="field">
             <label for="trf-data-inicial">Data inicial</label>
             <input type="date" id="trf-data-inicial" />
@@ -1199,8 +1199,10 @@
             <label for="trf-data-final">Data final</label>
             <input type="date" id="trf-data-final" />
           </div>
-          <button type="button" id="trf-atualizar-btn" class="btn btn-primary">Atualizar</button>
-          <button type="button" id="trf-limpar-btn" class="btn btn-secondary">Remover arquivos</button>
+          <div class="trf-acoes">
+            <button type="button" id="trf-atualizar-btn" class="btn btn-primary">Atualizar</button>
+            <button type="button" id="trf-limpar-btn" class="btn btn-secondary">Remover arquivos</button>
+          </div>
         </div>
         <p class="trf-ajuda trf-periodo-aviso">O período filtra os leads pela data de cadastro. Use as mesmas datas do relatório do Gerenciador; ao subir o relatório, elas são preenchidas sozinhas.</p>
 
