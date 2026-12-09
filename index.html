@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261028" />
   <link rel="stylesheet" href="faturamento.css?v=2" />
+  <link rel="stylesheet" href="trafego.css?v=1" />
   <link rel="stylesheet" href="theme.css?v=71" />
   <link rel="icon" type="image/png" href="assets/conterato-logo.png" />
 </head>
@@ -52,6 +53,7 @@
     <nav class="main-nav">
       <button class="nav-tab active" data-section="leads">Agendamentos</button>
       <button class="nav-tab" data-section="faturamento">Faturamento</button>
+      <button class="nav-tab" data-section="trafego">Tráfego</button>
       <button class="nav-tab" data-section="mentorados">Mentorados</button>
       <button class="nav-tab" data-section="onboarding">Onboarding</button>
       <button class="nav-tab" data-section="alertas">Alertas</button>
@@ -129,7 +131,8 @@
           </div>
           <div class="field" id="criativo-field" hidden>
             <label for="criativo">Criativo</label>
-            <input type="text" id="criativo" placeholder="Nome ou código do criativo" />
+            <input type="text" id="criativo" list="criativos-sugestoes" autocomplete="off" placeholder="Nome do criativo (igual ao do Gerenciador)" />
+            <datalist id="criativos-sugestoes"></datalist>
           </div>
           <div class="field">
             <label for="abordado-por">Agendado por</label>
@@ -1163,6 +1166,79 @@
       </section>
     </div>
 
+    <!-- SEÇÃO: TRÁFEGO -->
+    <div id="section-trafego" class="section-container" hidden>
+      <section class="card">
+        <h2 class="section-title">Tráfego por criativo</h2>
+        <p class="trf-ajuda">
+          Suba o relatório de anúncios do Gerenciador (CSV com nome do anúncio, valor gasto, impressões, CPM, frequência, CTR e CPC).
+          O sistema cruza o gasto de cada criativo com os agendamentos e vendas dos leads de origem <strong>Formulário</strong>.
+          Opcional: suba também a planilha do formulário (CSV do Google Sheets) para contar os leads de cada criativo
+          e identificar, pelo WhatsApp, o criativo de quem foi cadastrado sem ele.
+        </p>
+
+        <div class="trf-uploads">
+          <div class="field">
+            <label for="trf-meta-file">Relatório do Gerenciador (CSV)</label>
+            <input type="file" id="trf-meta-file" accept=".csv,text/csv" />
+            <small id="trf-meta-info" class="trf-arquivo-info"></small>
+          </div>
+          <div class="field">
+            <label for="trf-form-file">Planilha do formulário (CSV, opcional)</label>
+            <input type="file" id="trf-form-file" accept=".csv,text/csv" />
+            <small id="trf-form-info" class="trf-arquivo-info"></small>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="field">
+            <label for="trf-data-inicial">Data inicial</label>
+            <input type="date" id="trf-data-inicial" />
+          </div>
+          <div class="field">
+            <label for="trf-data-final">Data final</label>
+            <input type="date" id="trf-data-final" />
+          </div>
+          <button type="button" id="trf-atualizar-btn" class="btn btn-primary">Atualizar</button>
+          <button type="button" id="trf-limpar-btn" class="btn btn-secondary">Remover arquivos</button>
+        </div>
+        <p class="trf-ajuda trf-periodo-aviso">O período filtra os leads pela data de cadastro. Use as mesmas datas do relatório do Gerenciador; ao subir o relatório, elas são preenchidas sozinhas.</p>
+
+        <p id="trf-vazio" class="empty-state">Suba o relatório do Gerenciador para ver os números.</p>
+
+        <div id="trf-conteudo" hidden>
+          <div id="trf-resumo" class="summary-grid"></div>
+
+          <div class="fat-graficos">
+            <div class="fat-grafico-box">
+              <h3 class="subsection-title">Investimento x faturamento por criativo</h3>
+              <canvas id="trf-chart-retorno"></canvas>
+            </div>
+            <div class="fat-grafico-box">
+              <h3 class="subsection-title">Custo por lead, agendamento e venda</h3>
+              <canvas id="trf-chart-custos"></canvas>
+            </div>
+          </div>
+
+          <h3 class="subsection-title">Mídia (Gerenciador)</h3>
+          <div class="table-wrapper">
+            <table id="trf-tabela-midia"></table>
+          </div>
+
+          <h3 class="subsection-title">Funil até a venda</h3>
+          <div class="table-wrapper">
+            <table id="trf-tabela-funil"></table>
+          </div>
+          <p class="trf-ajuda">
+            Compareceu = convertido, perdido ou follow up. Faltou = não compareceu ou não respondeu.
+            A confirmar = ainda está como agendado ou confirmado. Retorno = faturamento ÷ investimento.
+          </p>
+
+          <div id="trf-pendencias"></div>
+        </div>
+      </section>
+    </div>
+
     <!-- SEÇÃO: MATERIAIS -->
     <div id="section-materiais" class="section-container" hidden>
       <section class="card">
@@ -1388,6 +1464,7 @@
   <script src="home.js?v=5"></script>
   <script src="script.js?v=20261209c"></script>
   <script src="eventos.js?v=7"></script>
+  <script src="trafego.js?v=1"></script>
   <script src="onboarding.js?v=3"></script>
 </body>
 </html>
