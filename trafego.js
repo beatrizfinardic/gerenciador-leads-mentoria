@@ -870,9 +870,11 @@ function trfRenderResumoFunil(d) {
       <td class="num">${trfInteiro(r.leads)}</td>
       <td class="num">${r.cpl != null ? trfBRL(r.cpl) : "–"}</td>
       <td class="num">${trfInteiro(r.agendamentos)}</td>
+      <td class="num">${r.custoAgendamento != null ? trfBRL(r.custoAgendamento) : "–"}</td>
       <td class="num">${trfInteiro(r.compareceu)}</td>
       <td class="num">${trfInteiro(r.faltou)}</td>
       <td class="num destaque-venda">${trfInteiro(r.vendas)}</td>
+      <td class="num">${r.custoVenda != null ? trfBRL(r.custoVenda) : "–"}</td>
       <td class="num">${r.faturamento ? trfBRL(r.faturamento) : "–"}</td>
       <td class="num">${r.retorno != null && r.gasto ? trfDec(r.retorno) : "–"}</td>
     </tr>`;
@@ -880,8 +882,8 @@ function trfRenderResumoFunil(d) {
     <table class="trf-tabela-simples">
       <thead>
         <tr>
-          <th>Criativo</th><th class="num">Gasto</th><th class="num">Leads</th><th class="num">Custo por lead</th><th class="num">Agend.</th>
-          <th class="num">Compareceu</th><th class="num">Faltou</th><th class="num">Vendas</th>
+          <th>Criativo</th><th class="num">Gasto</th><th class="num">Leads</th><th class="num">Custo por lead</th><th class="num">Agend.</th><th class="num">Custo por agend.</th>
+          <th class="num">Compareceu</th><th class="num">Faltou</th><th class="num">Vendas</th><th class="num">Custo por venda</th>
           <th class="num">Faturamento</th><th class="num">Retorno</th>
         </tr>
       </thead>
@@ -893,9 +895,11 @@ function trfRenderResumoFunil(d) {
           <td class="num">${trfInteiro(t.leads)}</td>
           <td class="num">${t.cpl != null ? trfBRL(t.cpl) : "–"}</td>
           <td class="num">${trfInteiro(t.agendamentos)}</td>
+          <td class="num">${t.custoAgendamento != null ? trfBRL(t.custoAgendamento) : "–"}</td>
           <td class="num">${trfInteiro(t.compareceu)}</td>
           <td class="num">${trfInteiro(t.faltou)}</td>
           <td class="num destaque-venda">${trfInteiro(t.vendas)}</td>
+          <td class="num">${t.custoVenda != null ? trfBRL(t.custoVenda) : "–"}</td>
           <td class="num">${trfBRL(t.faturamento)}</td>
           <td class="num">${trfDec(t.retorno)}</td>
         </tr>
