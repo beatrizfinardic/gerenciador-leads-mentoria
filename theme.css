@@ -2280,3 +2280,16 @@ textarea::placeholder {
 .crono-pill.previsto.crono-12m, .crono-pill.crono-12m { color: #fff; }
 .crono-dot.crono-12m { background: #b8860b; }
 .cal-linha b { color: #1c1917; }
+
+/* Card de exportação: campos de data maiores */
+#export-leads-card .filters label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+#export-leads-card input[type="date"] {
+  min-width: 170px;
+  padding: 10px 12px;
+  font-size: 15px;
+}
