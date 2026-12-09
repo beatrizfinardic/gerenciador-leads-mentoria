@@ -3276,3 +3276,78 @@ document.getElementById("prox-proxima").addEventListener("click", () => {
 document.querySelector('.nav-tab[data-section="faturamento"]').addEventListener("click", () => {
   window.dispatchEvent(new Event("resize"));
 });
+
+// ===== Exportar agendamentos (CSV) =====
+const EXPORT_COLUNAS = [
+  ["nome", "Nome"],
+  ["whatsapp", "WhatsApp"],
+  ["email", "E-mail"],
+  ["instagram", "Instagram"],
+  ["profissao", "Profissão"],
+  ["status", "Status"],
+  ["origem", "Origem"],
+  ["fluxo", "Fluxo"],
+  ["abordado_por", "Agendado por"],
+  ["tipo_mentoria", "Tipo de mentoria"],
+  ["data_cadastro", "Data de cadastro"],
+  ["agendamento_em", "Agendamento em"],
+  ["valor_fechado", "Valor fechado"],
+  ["fechado_por", "Fechado por"],
+  ["dificuldade", "Principais dores"],
+];
+
+function exportCelula(valor) {
+  const texto = valor === null || valor === undefined ? "" : String(valor);
+  return `"${texto.replace(/"/g, '""')}"`;
+}
+
+function baixarAgendamentosCSV() {
+  const inicio = document.getElementById("export-data-inicio").value;
+  const fim = document.getElementById("export-data-fim").value;
+  const categoria = document.getElementById("export-status").value;
+
+  if (inicio && fim && inicio > fim) {
+    alert("A data inicial é depois da data final.");
+    return;
+  }
+
+  const filtrados = leadsCache
+    .filter((l) => {
+      if (!l.created_at) return false;
+      const dataCadastro = isoFromDate(parseTimestamp(l.created_at));
+      if (inicio && dataCadastro < inicio) return false;
+      if (fim && dataCadastro > fim) return false;
+      if (categoria && l.status !== categoria) return false;
+      return true;
+    })
+    .sort((a, b) => parseTimestamp(a.created_at) - parseTimestamp(b.created_at));
+
+  if (!filtrados.length) {
+    alert("Nenhum agendamento encontrado com esses filtros.");
+    return;
+  }
+
+  const linhas = [EXPORT_COLUNAS.map(([, titulo]) => exportCelula(titulo)).join(";")];
+  filtrados.forEach((l) => {
+    const linha = EXPORT_COLUNAS.map(([campo]) => {
+      if (campo === "data_cadastro") return exportCelula(formatDateBR(isoFromDate(parseTimestamp(l.created_at))));
+      if (campo === "agendamento_em") return exportCelula(l.agendamento_em ? formatDateBR(isoFromDate(parseTimestamp(l.agendamento_em))) : "");
+      return exportCelula(l[campo]);
+    });
+    linhas.push(linha.join(";"));
+  });
+
+  // BOM UTF-8 para o Excel abrir os acentos corretamente
+  const blob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const sufixo = [inicio || "inicio", fim || "hoje", categoria || "todas"].join("_");
+  a.href = url;
+  a.download = `agendamentos_${sufixo}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("export-leads-btn").addEventListener("click", baixarAgendamentosCSV);

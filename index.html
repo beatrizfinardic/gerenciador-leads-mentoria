@@ -463,6 +463,32 @@
       </div>
     </section>
 
+    <!-- EXPORTAR PLANILHA -->
+    <section class="card" id="export-leads-card">
+      <h2 class="section-title">Baixar agendamentos</h2>
+      <div class="filters">
+        <label>Data de cadastro de
+          <input type="date" id="export-data-inicio" />
+        </label>
+        <label>até
+          <input type="date" id="export-data-fim" />
+        </label>
+        <select id="export-status">
+          <option value="">Todas as categorias</option>
+          <option value="agendado">Agendado</option>
+          <option value="convertido">Convertido</option>
+          <option value="nao_compareceu">Não compareceu</option>
+          <option value="nao_respondeu">Não respondeu</option>
+          <option value="desqualificado">Desqualificado</option>
+          <option value="follow_up">Follow up</option>
+          <option value="perdido">Perdido</option>
+          <option value="desistencia">Desistência</option>
+        </select>
+        <button type="button" class="btn btn-secondary" id="export-leads-btn">Baixar planilha (CSV)</button>
+      </div>
+      <p class="hint">Deixe as datas em branco para incluir todo o período.</p>
+    </section>
+
     <!-- FILTROS + TABELA -->
     <section class="card">
       <h2 class="section-title">Leads</h2>
@@ -1344,7 +1370,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="home.js?v=5"></script>
-  <script src="script.js?v=20261202ad"></script>
+  <script src="script.js?v=20261209a"></script>
   <script src="eventos.js?v=7"></script>
   <script src="onboarding.js?v=3"></script>
 </body>
