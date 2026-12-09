@@ -144,3 +144,29 @@
 #trf-conteudo .subsection-title {
   margin-top: 8px;
 }
+
+/* Ajuste visual: mais contraste nos blocos e altura igual nos controles */
+.trf-uploads .field,
+.trf-filtros {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+}
+
+.trf-uploads input[type="file"] {
+  height: 40px;
+}
+
+.trf-filtros .field input[type="date"] {
+  height: 40px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+.trf-acoes .btn {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+}
