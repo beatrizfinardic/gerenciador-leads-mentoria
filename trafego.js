@@ -420,6 +420,15 @@ function trfRender() {
     .join("");
 
   trfRenderDashboard(d);
+  const avisoEl = document.getElementById("trf-aviso");
+  if (d.semCriativo.length) {
+    const nomes = d.semCriativo.slice(0, 5).map((l) => escapeHtml(l.nome)).join(", ");
+    const restante = d.semCriativo.length - 5;
+    avisoEl.innerHTML = `<strong>${d.semCriativo.length} lead(s) do formulário sem criativo</strong>: ${nomes}${restante > 0 ? ` e mais ${restante}` : ""}. Preencha o campo Criativo no cadastro deles para entrarem no ranking (a lista completa está no fim da página).`;
+    avisoEl.hidden = false;
+  } else {
+    avisoEl.hidden = true;
+  }
 
   const classe = (r) =>
     r.chave === TRF_SEM_CRIATIVO ? "trf-sem-match" : r.vendas > 0 ? "trf-destaque" : "";
@@ -768,25 +777,33 @@ function trfRenderDashboard(d) {
   }
 
   const ranking = d.linhas
-    .filter((r) => r.anuncio)
+    .filter((r) => r.anuncio || r.chave === TRF_SEM_CRIATIVO)
     .sort((a, b) => (b.vendas || 0) - (a.vendas || 0) || (b.leads || 0) - (a.leads || 0));
   const maxLeads = Math.max(1, ...ranking.map((r) => r.leads || 0));
+  const somaVendas = ranking.reduce((acc, r) => acc + (r.vendas || 0), 0);
+  const somaFaturamento = ranking.reduce((acc, r) => acc + (r.faturamento || 0), 0);
   document.getElementById("trf-ranking").innerHTML = ranking.length
     ? ranking
         .map((r) => {
           const largura = Math.round(((r.leads || 0) / maxLeads) * 100);
+          const semCriativo = r.chave === TRF_SEM_CRIATIVO;
           return `
-          <div class="trf-rank-item">
+          <div class="trf-rank-item ${semCriativo ? "trf-rank-sem" : ""}">
             <div class="trf-rank-topo">
               <strong>${escapeHtml(r.nome)}</strong>
               <span class="trf-rank-venda ${r.vendas > 0 ? "ativo" : ""}">${trfInteiro(r.vendas)} venda(s)</span>
             </div>
             <div class="trf-rank-barra"><span style="width:${largura}%"></span></div>
             <div class="trf-rank-info">
-              Gasto ${trfBRL(r.gasto)} · Leads ${trfInteiro(r.leads)} · Agend. ${trfInteiro(r.agendamentos)} · Custo por venda ${trfBRL(r.custoVenda)} · Retorno ${trfDec(r.retorno)}
+              ${semCriativo
+                ? `Leads ${trfInteiro(r.leads)} · Agend. ${trfInteiro(r.agendamentos)} · Faturamento ${trfBRL(r.faturamento)}`
+                : `Gasto ${trfBRL(r.gasto)} · Leads ${trfInteiro(r.leads)} · Agend. ${trfInteiro(r.agendamentos)} · Custo por venda ${trfBRL(r.custoVenda)} · Retorno ${trfDec(r.retorno)}`}
             </div>
           </div>`;
         })
-        .join("")
+        .join("") +
+      `<div class="trf-rank-total">Total: ${trfInteiro(somaVendas)} venda(s) · ${trfBRL(somaFaturamento)} de faturamento</div>`
     : '<p class="trf-ajuda">Nenhum criativo com dados no período.</p>';
 }
+
+document.getElementById("trf-imprimir-btn").addEventListener("click", () => window.print());

@@ -481,3 +481,66 @@
   color: #6b7280;
   line-height: 1.5;
 }
+
+/* Aviso de leads sem criativo */
+.trf-aviso {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #78350f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.trf-rank-sem .trf-rank-topo strong {
+  color: #6b7280;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.trf-rank-sem .trf-rank-barra span {
+  background: #d1d5db;
+}
+
+.trf-rank-total {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 2px solid #e5e7eb;
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Versão para imprimir / salvar em PDF: só o painel visual */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #section-trafego,
+  #section-trafego * {
+    visibility: visible !important;
+  }
+  #section-trafego {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  #section-trafego .trf-uploads,
+  #section-trafego .trf-filtros,
+  #section-trafego .trf-download,
+  #section-trafego .trf-periodo-aviso,
+  #section-trafego .trf-ajuda,
+  #section-trafego #trf-pendencias,
+  #section-trafego .table-wrapper,
+  #section-trafego .trf-titulo-acao button,
+  #section-trafego .trf-imprimir {
+    display: none !important;
+  }
+  #section-trafego .card {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
