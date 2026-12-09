@@ -393,3 +393,16 @@
   line-height: 1.2;
   margin-top: 0;
 }
+
+/* Título da tabela com botão de download */
+.trf-titulo-acao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.trf-titulo-acao .subsection-title {
+  margin: 26px 0 10px;
+}

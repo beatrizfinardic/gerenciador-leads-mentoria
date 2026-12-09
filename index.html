@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261028" />
   <link rel="stylesheet" href="faturamento.css?v=2" />
-  <link rel="stylesheet" href="trafego.css?v=6" />
+  <link rel="stylesheet" href="trafego.css?v=7" />
   <link rel="stylesheet" href="theme.css?v=71" />
   <link rel="icon" type="image/png" href="assets/conterato-logo.png" />
 </head>
@@ -1228,7 +1228,7 @@
 
           <div class="fat-graficos">
             <div class="fat-grafico-box">
-              <h3 class="subsection-title">Funil por criativo: leads, agendamentos e vendas</h3>
+              <h3 class="subsection-title">Leads x vendas por criativo</h3>
               <canvas id="trf-chart-funil"></canvas>
             </div>
             <div class="fat-grafico-box">
@@ -1237,12 +1237,18 @@
             </div>
           </div>
 
-          <h3 class="subsection-title">Mídia (Gerenciador)</h3>
+          <div class="trf-titulo-acao">
+            <h3 class="subsection-title">Mídia (Gerenciador)</h3>
+            <button type="button" id="trf-baixar-midia-btn" class="btn btn-secondary btn-small">Baixar tabela (CSV)</button>
+          </div>
           <div class="table-wrapper">
             <table id="trf-tabela-midia"></table>
           </div>
 
-          <h3 class="subsection-title">Funil até a venda</h3>
+          <div class="trf-titulo-acao">
+            <h3 class="subsection-title">Funil até a venda</h3>
+            <button type="button" id="trf-baixar-funil-btn" class="btn btn-secondary btn-small">Baixar tabela (CSV)</button>
+          </div>
           <div class="table-wrapper">
             <table id="trf-tabela-funil"></table>
           </div>
@@ -1481,7 +1487,7 @@
   <script src="home.js?v=5"></script>
   <script src="script.js?v=20261209c"></script>
   <script src="eventos.js?v=7"></script>
-  <script src="trafego.js?v=1"></script>
+  <script src="trafego.js?v=3"></script>
   <script src="onboarding.js?v=3"></script>
 </body>
 </html>

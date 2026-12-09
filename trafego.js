@@ -558,15 +558,63 @@ function trfRenderGraficos(linhas) {
     data: {
       labels: comCriativo.map((r) => r.nome),
       datasets: [
-        { label: "Leads", data: comCriativo.map((r) => r.leads), backgroundColor: "#93c5fd", borderRadius: 4 },
-        { label: "Agendamentos", data: comCriativo.map((r) => r.agendamentos), backgroundColor: "#2563eb", borderRadius: 4 },
-        { label: "Vendas", data: comCriativo.map((r) => r.vendas), backgroundColor: "#166534", borderRadius: 4 },
+        {
+          type: "bar",
+          label: "Leads",
+          data: comCriativo.map((r) => r.leads),
+          backgroundColor: "#bfdbfe",
+          borderRadius: 4,
+          yAxisID: "y",
+          order: 2,
+        },
+        {
+          type: "line",
+          label: "Vendas",
+          data: comCriativo.map((r) => r.vendas),
+          borderColor: "#166534",
+          backgroundColor: "#166534",
+          borderWidth: 3,
+          pointRadius: 6,
+          pointHoverRadius: 8,
+          tension: 0.2,
+          yAxisID: "y1",
+          order: 1,
+        },
       ],
     },
     options: {
-      plugins: { legend: { position: "bottom" } },
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "bottom" },
+        tooltip: {
+          callbacks: {
+            afterBody: (itens) => {
+              const r = comCriativo[itens[0].dataIndex];
+              if (!r) return "";
+              return [
+                `Gasto: ${formatBRL(r.gasto)}`,
+                `Custo por lead: ${r.cpl == null ? "–" : formatBRL(r.cpl)}`,
+                `Custo por venda: ${r.custoVenda == null ? "–" : formatBRL(r.custoVenda)}`,
+              ];
+            },
+          },
+        },
+      },
       scales: {
-        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#e5e7eb" } },
+        y: {
+          beginAtZero: true,
+          position: "left",
+          title: { display: true, text: "Leads" },
+          ticks: { precision: 0 },
+          grid: { color: "#e5e7eb" },
+        },
+        y1: {
+          beginAtZero: true,
+          position: "right",
+          title: { display: true, text: "Vendas" },
+          ticks: { precision: 0 },
+          grid: { drawOnChartArea: false },
+        },
         x: { ticks: { autoSkip: false, maxRotation: 30, minRotation: 0 } },
       },
     },
@@ -657,3 +705,30 @@ document.getElementById("criativo").addEventListener("focus", trfAtualizarSugest
 })();
 
 document.querySelector('.nav-tab[data-section="trafego"]').addEventListener("click", () => trfRender());
+
+/* ----- baixar as tabelas exatamente como aparecem na tela (CSV para Excel) ----- */
+function trfBaixarTabela(idTabela, nomeArquivo) {
+  const tabela = document.getElementById(idTabela);
+  if (!tabela || !tabela.rows.length) return;
+  const linhas = Array.from(tabela.rows).map((tr) =>
+    Array.from(tr.cells)
+      .map((c) => `"${c.textContent.trim().replace(/\s+/g, " ").replace(/"/g, '""')}"`)
+      .join(";")
+  );
+  const blob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${nomeArquivo}_${trfDataInicial.value || "inicio"}_${trfDataFinal.value || "fim"}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("trf-baixar-funil-btn").addEventListener("click", () =>
+  trfBaixarTabela("trf-tabela-funil", "trafego_funil_criativos")
+);
+document.getElementById("trf-baixar-midia-btn").addEventListener("click", () =>
+  trfBaixarTabela("trf-tabela-midia", "trafego_midia_criativos")
+);
