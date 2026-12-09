@@ -668,3 +668,34 @@
   border-top: 2px solid #d1d5db;
   border-bottom: none;
 }
+
+/* Ajuste para caber todas as colunas do resumo dentro do cartão */
+.trf-resumo-tabela {
+  overflow: hidden;
+}
+
+.trf-tabela-simples {
+  font-size: 13px;
+  table-layout: fixed;
+}
+
+.trf-tabela-simples th,
+.trf-tabela-simples td {
+  padding: 10px 6px;
+}
+
+.trf-tabela-simples th {
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.trf-tabela-simples .nome {
+  min-width: 0;
+  width: 17%;
+  white-space: normal;
+}
+
+.trf-tabela-simples .num {
+  white-space: normal;
+}
