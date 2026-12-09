@@ -27,6 +27,7 @@ let trfChartRetorno = null;
 let trfChartCustos = null;
 let trfChartFunil = null;
 let trfChartGasto = null;
+let trfChartFunilGeral = null;
 
 /* ----- utilidades ----- */
 
@@ -418,6 +419,8 @@ function trfRender() {
     .map((x) => `<div class="summary-tile"><span class="label">${x.label}</span><span class="value">${x.value}</span></div>`)
     .join("");
 
+  trfRenderDashboard(d);
+
   const classe = (r) =>
     r.chave === TRF_SEM_CRIATIVO ? "trf-sem-match" : r.vendas > 0 ? "trf-destaque" : "";
 
@@ -732,3 +735,58 @@ document.getElementById("trf-baixar-funil-btn").addEventListener("click", () =>
 document.getElementById("trf-baixar-midia-btn").addEventListener("click", () =>
   trfBaixarTabela("trf-tabela-midia", "trafego_midia_criativos")
 );
+
+/* ----- painel visual: funil geral e ranking por criativo ----- */
+function trfRenderDashboard(d) {
+  const t = d.total;
+  if (typeof Chart !== "undefined") {
+    if (trfChartFunilGeral) trfChartFunilGeral.destroy();
+    const etapas = [
+      ["Leads", t.leads],
+      ["Agendamentos", t.agendamentos],
+      ["Compareceram", t.compareceu],
+      ["Vendas", t.vendas],
+    ];
+    trfChartFunilGeral = new Chart(document.getElementById("trf-chart-funil-geral"), {
+      type: "bar",
+      data: {
+        labels: etapas.map((e) => e[0]),
+        datasets: [
+          {
+            data: etapas.map((e) => e[1]),
+            backgroundColor: ["#bfdbfe", "#60a5fa", "#2563eb", "#166534"],
+            borderRadius: 6,
+          },
+        ],
+      },
+      options: {
+        indexAxis: "y",
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#e5e7eb" } } },
+      },
+    });
+  }
+
+  const ranking = d.linhas
+    .filter((r) => r.anuncio)
+    .sort((a, b) => (b.vendas || 0) - (a.vendas || 0) || (b.leads || 0) - (a.leads || 0));
+  const maxLeads = Math.max(1, ...ranking.map((r) => r.leads || 0));
+  document.getElementById("trf-ranking").innerHTML = ranking.length
+    ? ranking
+        .map((r) => {
+          const largura = Math.round(((r.leads || 0) / maxLeads) * 100);
+          return `
+          <div class="trf-rank-item">
+            <div class="trf-rank-topo">
+              <strong>${escapeHtml(r.nome)}</strong>
+              <span class="trf-rank-venda ${r.vendas > 0 ? "ativo" : ""}">${trfInteiro(r.vendas)} venda(s)</span>
+            </div>
+            <div class="trf-rank-barra"><span style="width:${largura}%"></span></div>
+            <div class="trf-rank-info">
+              Gasto ${trfBRL(r.gasto)} · Leads ${trfInteiro(r.leads)} · Agend. ${trfInteiro(r.agendamentos)} · Custo por venda ${trfBRL(r.custoVenda)} · Retorno ${trfDec(r.retorno)}
+            </div>
+          </div>`;
+        })
+        .join("")
+    : '<p class="trf-ajuda">Nenhum criativo com dados no período.</p>';
+}
