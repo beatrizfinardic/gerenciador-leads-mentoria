@@ -25,6 +25,8 @@ let trfMeta = null; // { nome, inicio, fim, anuncios: Map(chave -> dados) }
 let trfForm = null; // { nome, leads: [{ chave, nome, tel8, data }] }
 let trfChartRetorno = null;
 let trfChartCustos = null;
+let trfChartFunil = null;
+let trfChartGasto = null;
 
 /* ----- utilidades ----- */
 
@@ -547,7 +549,79 @@ function trfRenderGraficos(linhas) {
     },
     options: opcoes,
   });
+
+  const comCriativo = linhas.filter((r) => r.anuncio);
+
+  if (trfChartFunil) trfChartFunil.destroy();
+  trfChartFunil = new Chart(document.getElementById("trf-chart-funil"), {
+    type: "bar",
+    data: {
+      labels: comCriativo.map((r) => r.nome),
+      datasets: [
+        { label: "Leads", data: comCriativo.map((r) => r.leads), backgroundColor: "#93c5fd", borderRadius: 4 },
+        { label: "Agendamentos", data: comCriativo.map((r) => r.agendamentos), backgroundColor: "#2563eb", borderRadius: 4 },
+        { label: "Vendas", data: comCriativo.map((r) => r.vendas), backgroundColor: "#166534", borderRadius: 4 },
+      ],
+    },
+    options: {
+      plugins: { legend: { position: "bottom" } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#e5e7eb" } },
+        x: { ticks: { autoSkip: false, maxRotation: 30, minRotation: 0 } },
+      },
+    },
+  });
+
+  if (trfChartGasto) trfChartGasto.destroy();
+  trfChartGasto = new Chart(document.getElementById("trf-chart-gasto"), {
+    type: "doughnut",
+    data: {
+      labels: comCriativo.map((r) => r.nome),
+      datasets: [
+        {
+          data: comCriativo.map((r) => r.gasto),
+          backgroundColor: ["#1e3a8a", "#2563eb", "#93c5fd", "#166534", "#86efac", "#9ca3af", "#fbbf24", "#f97316"],
+        },
+      ],
+    },
+    options: {
+      plugins: {
+        legend: { position: "right" },
+        tooltip: { callbacks: { label: (c) => `${c.label}: ${formatBRL(c.raw)}` } },
+      },
+    },
+  });
 }
+
+/* ----- download do relatório (CSV para Excel) ----- */
+function trfBaixarCSV() {
+  if (!trfMeta) return;
+  const d = trfCalcular();
+  const num = (v) => (v == null || isNaN(v) ? "" : Number(v).toFixed(2).replace(".", ","));
+  const cab = [
+    "Criativo", "Gasto", "Leads", "Custo por lead", "Agendamentos", "Custo por agendamento",
+    "Vendas", "Custo por venda", "Faturamento", "Retorno",
+  ];
+  const linhas = [cab.join(";")];
+  d.linhas.forEach((r) => {
+    const campos = [
+      r.nome, num(r.gasto), r.leads, num(r.cpl), r.agendamentos, num(r.custoAgendamento),
+      r.vendas, num(r.custoVenda), num(r.faturamento), num(r.retorno),
+    ];
+    linhas.push(campos.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";"));
+  });
+  const blob = new Blob(["﻿" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `trafego_criativos_${trfDataInicial.value || "inicio"}_${trfDataFinal.value || "fim"}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("trf-baixar-btn").addEventListener("click", trfBaixarCSV);
 
 /* ----- sugestões no campo Criativo do cadastro (continua texto livre) ----- */
 
