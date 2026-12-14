@@ -1349,7 +1349,11 @@ function renderFaturamento(leads) {
 
   const parcelasPeriodo = leads
     .flatMap((l) => [...parcelasDoLead(l), ...renovacaoDoLead(l), ...renovacoesExtrasDoLead(l)])
-    .filter((p) => p.data >= startDate && p.data <= endDate && origemNoFiltroFat(p.lead))
+    .filter((p) => {
+      // Parcela paga entra no período pela data do pagamento registrado; as demais pela data prevista
+      const dataRef = p.paga && p.pagoEm ? p.pagoEm : p.data;
+      return dataRef >= startDate && dataRef <= endDate && origemNoFiltroFat(p.lead);
+    })
     .sort((a, b) => a.data.localeCompare(b.data));
   const vendas = [...vendasNormais, ...parcelasPeriodo.filter((p) => p.paga).map(parcelaParaFaturamento)].sort(
     (a, b) => parseTimestamp(b.data_venda || b.created_at) - parseTimestamp(a.data_venda || a.created_at)
