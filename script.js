@@ -1212,7 +1212,7 @@ function parcelaParaFaturamento(p) {
     bruto,
     bruteTotal: bruto,
     liquido,
-    data_venda: p.data,
+    data_venda: p.pagoEm || p.data,
     pagamento_parcelas: p.renov ? "Renovação" : `${p.numero}/${p.n}`,
   };
 }
