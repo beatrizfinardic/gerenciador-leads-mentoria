@@ -3169,9 +3169,12 @@ statusTabsEl.addEventListener("click", (e) => {
 /* ---------- Realtime (sincroniza Gabi e Paulo) ---------- */
 
 function setupRealtime() {
-  sb.channel("leads-realtime")
-    .on("postgres_changes", { event: "*", schema: "public", table: "leads" }, () => refreshLeads())
-    .subscribe();
+  // Pagamentos (parcelas_pagas), renovações e reuniões também precisam atualizar a tela de todos
+  ["leads", "parcelas_pagas", "renovacoes", "reunioes_links"].forEach((tabela) => {
+    sb.channel(`realtime-${tabela}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: tabela }, () => refreshLeads())
+      .subscribe();
+  });
 }
 
 function renderDashboardRenovacoes() {
