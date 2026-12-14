@@ -1252,12 +1252,30 @@ function renderParcelasTabela(parcelas) {
     .join("");
 }
 
+// Regra: ao marcar uma parcela como paga, as anteriores em aberto também ficam como pagas
+async function marcarParcelasAnteriores(leadId, numero) {
+  const lead = leadsCache.find((l) => l.id === leadId);
+  if (!lead) return { error: null };
+  const anteriores = parcelasDoLead(lead)
+    .filter((p) => p.numero < numero && !p.paga && !p.automatica)
+    .map((p) => ({ lead_id: leadId, numero: p.numero, pago_em: todayISO() }));
+  if (!anteriores.length) return { error: null };
+  return sb.from("parcelas_pagas").upsert(anteriores, { onConflict: "lead_id,numero" });
+}
+
 document.getElementById("fat-parcelas-tbody").addEventListener("change", async (e) => {
   const el = e.target.closest("[data-parcela-acao='toggle'], [data-parcela-acao='data']");
   if (!el) return;
   const leadId = el.dataset.lead;
   const numero = Number(el.dataset.numero);
   let resultado;
+  if (el.dataset.parcelaAcao === "toggle" && el.checked) {
+    const anteriores = await marcarParcelasAnteriores(leadId, numero);
+    if (anteriores.error) {
+      alert("Erro ao atualizar parcelas anteriores: " + anteriores.error.message);
+      return;
+    }
+  }
   if (el.dataset.parcelaAcao === "toggle") {
     resultado = el.checked
       ? await sb.from("parcelas_pagas").upsert([{ lead_id: leadId, numero, pago_em: todayISO() }], { onConflict: "lead_id,numero" })
@@ -1295,6 +1313,13 @@ document.getElementById("fat-parcelas-tbody").addEventListener("click", async (e
     }
     await refreshLeads();
     return;
+  }
+  if (btn.dataset.parcelaAcao === "pagar") {
+    const anteriores = await marcarParcelasAnteriores(leadId, numero);
+    if (anteriores.error) {
+      alert("Erro ao atualizar parcelas anteriores: " + anteriores.error.message);
+      return;
+    }
   }
   const resultado =
     btn.dataset.parcelaAcao === "pagar"
@@ -2001,8 +2026,56 @@ window.clickMentorado = function(leadId) {
   document.getElementById("mentorado-detalhe").hidden = false;
   document.getElementById("section-mentorados").classList.add("modo-detalhe");
   loadLeadIntoForm(lead);
+  renderPagamentosMentorado(lead);
   document.getElementById("mentorado-detalhe").scrollIntoView({ behavior: "smooth", block: "start" });
 };
+
+// Histórico de pagamentos do mentorado, dentro da aba Mentorados
+function renderPagamentosMentorado(lead) {
+  const el = document.getElementById("mentorado-pagamentos");
+  const hoje = todayISO();
+  const formaLabel = (forma) => (FORMA_PAGAMENTO_META[forma] ? FORMA_PAGAMENTO_META[forma].label : forma || "-");
+  const pill = (texto, pago) =>
+    `<span class="situacao-pill" style="background:${pago ? "#dcfce7" : "#fef3c7"};color:${pago ? "#166534" : "#92400e"}">${texto}</span>`;
+  const linhas = [];
+
+  if (RECORRENTES.includes(lead.pagamento_forma)) {
+    parcelasDoLead(lead).forEach((p) => {
+      const situacao = p.paga
+        ? pill(`Pago em ${formatDateBR(p.pagoEm || p.data)}`, true)
+        : p.automatica && p.data <= hoje
+          ? pill(`Cobrado em ${formatDateBR(p.data)}`, true)
+          : pill(`Em aberto · vence ${formatDateBR(p.data)}`, false);
+      linhas.push({ item: `Parcela ${p.numero}/${p.n}`, forma: formaLabel(lead.pagamento_forma), valor: p.valor, situacao });
+    });
+  } else if (lead.status === "convertido" && typeof lead.valor_fechado === "number") {
+    const data = lead.data_venda || (lead.created_at ? isoFromDate(parseTimestamp(lead.created_at)) : null);
+    linhas.push({
+      item: "Venda",
+      forma: formaLabel(lead.pagamento_forma),
+      valor: lead.valor_fechado,
+      situacao: pill(`Data da venda ${formatDateBR(data)}`, true),
+    });
+  }
+
+  [...renovacaoDoLead(lead), ...renovacoesExtrasDoLead(lead)].forEach((r) => {
+    const situacao = r.paga
+      ? pill(`Pago em ${formatDateBR(r.pagoEm || r.data)}`, true)
+      : pill(`Em aberto · vence ${formatDateBR(r.data)}`, false);
+    linhas.push({ item: `Renovação ${r.numero}`, forma: formaLabel(r.forma), valor: r.valor, situacao });
+  });
+
+  el.innerHTML = `
+    <h3 class="subsection-title">Pagamentos</h3>
+    ${linhas.length
+      ? `<div class="table-wrapper"><table>
+          <thead><tr><th>Item</th><th>Forma</th><th>Valor</th><th>Situação</th></tr></thead>
+          <tbody>
+            ${linhas.map((l) => `<tr><td>${escapeHtml(l.item)}</td><td>${escapeHtml(l.forma)}</td><td>${formatBRL(l.valor)}</td><td>${l.situacao}</td></tr>`).join("")}
+          </tbody>
+        </table></div>`
+      : '<p class="empty-state">Nenhum pagamento registrado para este mentorado.</p>'}`;
+}
 
 document.getElementById("detalhe-voltar").addEventListener("click", devolverFormulario);
 
