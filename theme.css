@@ -2298,3 +2298,24 @@ textarea::placeholder {
 #criativo-field[hidden] {
   display: none;
 }
+
+/* Eventos cadastrados: linhas clicáveis para editar */
+.eventos-tabela tbody tr.evento-linha {
+  cursor: pointer;
+}
+
+.eventos-tabela tbody tr.evento-linha:hover td {
+  background: #f8fafc;
+}
+
+.eventos-tabela tbody tr.evento-editando td {
+  background: #fef9c3;
+}
+
+.eventos-tabela .evento-acoes {
+  white-space: nowrap;
+}
+
+.eventos-tabela .evento-acoes .btn {
+  margin-right: 4px;
+}
